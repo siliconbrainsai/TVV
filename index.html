@@ -1,0 +1,2195 @@
+<!DOCTYPE html>
+<html lang="te" translate="no" class="scroll-smooth notranslate">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google" content="notranslate" />
+  <title>తెలుగు వార్తా వేదిక (Telugu Vaartha Vedika) — లైవ్ తెలుగు న్యూస్</title>
+  <meta name="description" content="తెలుగు వార్తా వేదిక — ఆంధ్రప్రదేశ్, తెలంగాణ, జాతీయం, సాంకేతికత & AI, క్రీడలు, సినిమా తాజా వార్తలు మరియు లైవ్ బ్రేకింగ్ న్యూస్." />
+  <meta name="theme-color" content="#0B2B6B" />
+  <link rel="manifest" href="/manifest.json" />
+
+  <!-- Google Fonts: Noto Sans Telugu & Ramabhadra -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;600;700&family=Ramabhadra&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              navy: '#0B2B6B',
+              navyDark: '#071D49',
+              red: '#D91E18',
+              redDark: '#B01410',
+              gold: '#FACC15',
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans Telugu"', 'system-ui', 'sans-serif'],
+            headline: ['"Ramabhadra"', '"Noto Sans Telugu"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base Typography & Scrollbar */
+    body {
+      font-family: 'Noto Sans Telugu', system-ui, -apple-system, sans-serif;
+    }
+    .font-headline {
+      font-family: 'Ramabhadra', 'Noto Sans Telugu', sans-serif;
+      letter-spacing: -0.01em;
+    }
+
+    /* Breaking News Continuous Ticker */
+    @keyframes ticker-scroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      animation: ticker-scroll 48s linear infinite;
+    }
+    .ticker-wrapper:hover .ticker-track,
+    .ticker-wrapper:focus-within .ticker-track {
+      animation-play-state: paused;
+    }
+
+    /* Hide scrollbar for category strip */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Line clamp helpers */
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .line-clamp-3 {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Subtle pulse for LIVE dot */
+    @keyframes live-pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.25); }
+    }
+    .live-dot {
+      animation: live-pulse 1.4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-[#F4F6F9] text-slate-900 dark:bg-[#0B1120] dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- ==================== 1. TOP UTILITY BAR (TV9 Broadcast Style) ==================== -->
+  <div class="bg-[#071D49] text-slate-100 text-xs border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
+      <!-- Left: Live IST Date & Digital Clock -->
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="inline-flex items-center gap-1.5 font-semibold text-amber-300">
+          <span class="w-2 h-2 rounded-full bg-red-500 live-dot"></span>
+          <span>లైవ్</span>
+        </span>
+        <span id="ist-date" class="text-slate-200 font-medium">లోడ్ అవుతోంది...</span>
+        <span class="text-white/30 hidden sm:inline">|</span>
+        <span class="inline-flex items-center gap-1 font-mono bg-white/10 px-2 py-0.5 rounded text-amber-300 font-semibold">
+          <span id="ist-clock">--:--:--</span>
+          <span class="text-[10px] tracking-wider">IST</span>
+        </span>
+        <span id="feed-status-pill" class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+          ● లైవ్ ఫీడ్
+        </span>
+      </div>
+
+      <!-- Right: Last Updated, Manual Refresh, Dark Mode, API Settings -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <span class="text-slate-300 hidden lg:inline">
+          చివరి నవీకరణ: <strong id="last-updated-ist" class="text-white font-semibold">--:-- IST</strong>
+        </span>
+
+        <button id="refresh-btn" type="button" onclick="App.refreshAll(true)"
+          class="inline-flex items-center gap-1.5 bg-brand-red hover:bg-brand-redDark text-white px-2.5 py-1 rounded font-semibold transition cursor-pointer shadow-sm"
+          title="తాజా వార్తలను మళ్లీ లోడ్ చేయండి">
+          <svg id="refresh-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>తాజా వార్తలు</span>
+        </button>
+
+        <button id="theme-toggle-btn" type="button" onclick="App.toggleTheme()"
+          class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-slate-100 px-2.5 py-1 rounded font-medium transition cursor-pointer"
+          aria-label="థీమ్ మార్చండి">
+          <span id="theme-icon">🌙</span>
+          <span id="theme-label">డార్క్ మోడ్</span>
+        </button>
+
+        <button id="pwa-install-btn" type="button" onclick="App.installPWA()"
+          class="hidden items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded font-semibold transition cursor-pointer">
+          <span>📲</span>
+          <span>యాప్ ఇన్‌స్టాల్</span>
+        </button>
+
+        <button id="notify-btn" type="button" onclick="App.enableNotifications()"
+          class="inline-flex items-center gap-1 bg-white/10 hover:bg-white/20 text-slate-100 px-2.5 py-1 rounded font-medium transition cursor-pointer"
+          title="బ్రేకింగ్ న్యూస్ అలర్ట్స్">
+          <span>🔔</span>
+          <span class="hidden sm:inline" id="notify-label">అలర్ట్స్</span>
+        </button>
+
+        <button type="button" onclick="App.openApiModal()"
+          class="inline-flex items-center gap-1 bg-white/10 hover:bg-white/20 text-slate-100 px-2.5 py-1 rounded font-medium transition cursor-pointer">
+          <span>⚙️</span>
+          <span>Free API సెట్టింగ్స్</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. MASTHEAD (TV9-Inspired Broadcast Header) ==================== -->
+  <header class="bg-white dark:bg-[#0F172A] border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3.5 flex flex-col md:flex-row items-center justify-between gap-3">
+      <!-- Brand Logo & Tagline -->
+      <a href="#" onclick="App.selectCategory('all'); return false;" class="flex items-center gap-3 group">
+        <div class="relative flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-brand-navy to-brand-navyDark text-white shadow-md border-2 border-amber-400 shrink-0">
+          <svg class="w-7 h-7 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-headline text-2xl sm:text-3xl text-brand-navy dark:text-white leading-tight group-hover:text-brand-red transition-colors">
+            తెలుగు వార్తా వేదిక
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-semibold tracking-wide">
+            నిజాయితీ • వేగం • విశ్వసనీయత | TELUGU VAARTHA VEDIKA
+          </p>
+        </div>
+      </a>
+
+      <!-- Search Bar & Live Audio Bulletin CTA -->
+      <div class="w-full md:w-auto flex items-center gap-2.5">
+        <div class="relative flex-1 md:w-80">
+          <input id="search-input" type="search" placeholder="వార్తలను వెతకండి..."
+            class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-red focus:border-transparent transition" />
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+
+        <button type="button" onclick="App.openLiveTvModal()"
+          class="inline-flex items-center gap-1.5 bg-brand-red hover:bg-brand-redDark text-white px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer shrink-0">
+          <span class="w-2 h-2 rounded-full bg-amber-300 live-dot"></span>
+          <span>లైవ్ టీవీ</span>
+        </button>
+
+        <button type="button" onclick="App.toggleAudioBulletin()"
+          id="header-tts-btn"
+          class="inline-flex items-center gap-1.5 bg-brand-navy hover:bg-brand-navyDark dark:bg-slate-800 dark:hover:bg-slate-700 text-white px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer shrink-0">
+          <span>🔊</span>
+          <span class="hidden sm:inline">వార్తలు వినండి</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 3. STICKY CATEGORY NAVIGATION BAR ==================== -->
+  <nav class="sticky top-0 z-30 bg-brand-navy dark:bg-[#091530] text-white shadow-md border-b-2 border-brand-red">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6">
+      <div id="category-tabs" class="flex flex-wrap items-center gap-1 py-1">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </div>
+  </nav>
+
+  <!-- ==================== 4. BREAKING NEWS TICKER (TV9 Red Flash Strip) ==================== -->
+  <div class="bg-white dark:bg-[#111827] border-b border-slate-200 dark:border-slate-800 shadow-xs">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 flex items-center h-10 overflow-hidden">
+      <div class="bg-brand-red text-white px-3 h-full flex items-center gap-2 font-bold text-xs sm:text-sm shrink-0 uppercase tracking-wide shadow-sm z-10">
+        <span class="w-2 h-2 rounded-full bg-amber-300 live-dot"></span>
+        <span>బ్రేకింగ్ న్యూస్</span>
+      </div>
+      <div class="ticker-wrapper flex-1 overflow-hidden relative h-full flex items-center pl-4">
+        <div id="breaking-ticker-track" class="ticker-track text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 4B. TRENDING TOPICS STRIP (TV9 Style) ==================== -->
+  <div class="bg-slate-100 dark:bg-[#0F172A] border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-1.5 flex items-center gap-2 overflow-x-auto no-scrollbar text-xs">
+      <span class="font-bold text-brand-red shrink-0">🔥 ట్రెండింగ్:</span>
+      <button type="button" onclick="App.quickSearch('తెలంగాణ')" class="px-2.5 py-0.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-brand-red text-slate-700 dark:text-slate-200 font-semibold whitespace-nowrap cursor-pointer transition">#తెలంగాణ</button>
+      <button type="button" onclick="App.quickSearch('అమరావతి')" class="px-2.5 py-0.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-brand-red text-slate-700 dark:text-slate-200 font-semibold whitespace-nowrap cursor-pointer transition">#అమరావతి</button>
+      <button type="button" onclick="App.quickSearch('బంగారం')" class="px-2.5 py-0.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-brand-red text-slate-700 dark:text-slate-200 font-semibold whitespace-nowrap cursor-pointer transition">#బంగారం ధరలు</button>
+      <button type="button" onclick="App.quickSearch('క్రికెట్')" class="px-2.5 py-0.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-brand-red text-slate-700 dark:text-slate-200 font-semibold whitespace-nowrap cursor-pointer transition">#క్రికెట్</button>
+      <button type="button" onclick="App.quickSearch('AI')" class="px-2.5 py-0.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-brand-red text-slate-700 dark:text-slate-200 font-semibold whitespace-nowrap cursor-pointer transition">#AI టెక్నాలజీ</button>
+      <button type="button" onclick="App.quickSearch('సినిమా')" class="px-2.5 py-0.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-brand-red text-slate-700 dark:text-slate-200 font-semibold whitespace-nowrap cursor-pointer transition">#టాలీవుడ్</button>
+      <button type="button" onclick="App.quickSearch('ఉద్యోగాలు')" class="px-2.5 py-0.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-brand-red text-slate-700 dark:text-slate-200 font-semibold whitespace-nowrap cursor-pointer transition">#ఉద్యోగాలు</button>
+      <button type="button" onclick="App.selectCategory('research')" class="px-2.5 py-0.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-brand-red text-slate-700 dark:text-slate-200 font-semibold whitespace-nowrap cursor-pointer transition">#రీసెర్చ్ & ఆవిష్కరణలు</button>
+      <button type="button" onclick="App.selectCategory('hyderabad_startups')" class="px-2.5 py-0.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-brand-red text-slate-700 dark:text-slate-200 font-semibold whitespace-nowrap cursor-pointer transition">#హైదరాబాద్ స్టార్టప్స్</button>
+    </div>
+  </div>
+
+  <!-- ==================== 5. MAIN PORTAL CONTENT ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-7">
+
+    <!-- Status / Search Info Banner (when filtering or offline) -->
+    <div id="active-filter-banner" class="hidden items-center justify-between bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 px-4 py-2.5 rounded-lg text-sm">
+      <span id="active-filter-text"></span>
+      <button type="button" onclick="App.clearFilters()" class="text-brand-red dark:text-amber-300 font-bold hover:underline cursor-pointer">
+        ఫిల్టర్ తొలగించండి ✕
+      </button>
+    </div>
+
+    <!-- TOP BROADCAST ZONE: Hero Lead Story (8 cols) + Latest Updates Sidebar (4 cols) -->
+    <section aria-label="ప్రధాన వార్తలు" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Left/Center: Hero Lead Story -->
+      <div id="hero-container" class="lg:col-span-8">
+        <!-- Skeleton / Hero Card rendered here -->
+      </div>
+
+      <!-- Right Sidebar: TV9 Style "తాజా వార్తలు" Rolling Rail -->
+      <aside class="lg:col-span-4 bg-white dark:bg-[#111827] rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col overflow-hidden">
+        <div class="bg-brand-navy dark:bg-slate-900 text-white px-4 py-3 flex items-center justify-between border-b-2 border-brand-red">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-brand-red live-dot"></span>
+            <h2 class="font-headline text-lg">తాజా వార్తలు</h2>
+          </div>
+          <span class="text-[11px] text-amber-300 font-semibold">లైవ్ అప్‌డేట్స్</span>
+        </div>
+        <div id="latest-sidebar-list" class="divide-y divide-slate-100 dark:divide-slate-800 flex-1 overflow-y-auto max-h-[460px]">
+          <!-- Populated dynamically -->
+        </div>
+      </aside>
+    </section>
+
+    <!-- DARK STUDIO STRIP: Audio News Bulletin Player ("వార్తలు వినండి") -->
+    <section class="bg-gradient-to-r from-[#071D49] via-[#0B2B6B] to-[#111827] text-white rounded-xl p-4 sm:p-5 shadow-md border border-white/10">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-full bg-brand-red flex items-center justify-center text-2xl shadow-lg shrink-0">
+            🎙️
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="bg-amber-400 text-slate-900 text-[10px] font-extrabold px-2 py-0.5 rounded uppercase">ఆడియో బులెటిన్</span>
+              <span id="tts-status-badge" class="text-xs text-slate-300">సిద్ధంగా ఉంది</span>
+            </div>
+            <h3 id="tts-current-title" class="font-headline text-base sm:text-lg text-white mt-0.5 line-clamp-1">
+              నేటి ముఖ్య వార్తలను తెలుగులో వినండి
+            </h3>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 w-full md:w-auto justify-end">
+          <select id="tts-voice-select"
+            class="bg-white/10 text-white text-xs font-semibold px-2.5 py-2 rounded-lg border border-white/20 focus:outline-none cursor-pointer">
+            <option value="shruti" class="text-slate-900">🎙️ శృతి (Shruti - స్త్రీ స్వరం)</option>
+            <option value="mohan" class="text-slate-900">🎙️ మోహన్ (Mohan - పురుష స్వరం)</option>
+          </select>
+          <button type="button" onclick="App.toggleAudioBulletin()" id="studio-tts-play-btn"
+            class="bg-brand-red hover:bg-brand-redDark text-white px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer flex items-center gap-1.5 shadow">
+            <span>▶</span> <span>ప్రారంభించండి</span>
+          </button>
+          <button type="button" onclick="App.nextAudioHeadline()"
+            class="bg-white/10 hover:bg-white/20 text-white px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">
+            తదుపరి వార్త ⏭
+          </button>
+          <button type="button" onclick="App.stopAudioBulletin()"
+            class="bg-white/10 hover:bg-white/20 text-white px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">
+            ఆపండి ⏹
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESPONSIVE 3-COLUMN NEWS GRID -->
+    <section aria-label="వార్తల గ్రిడ్">
+      <div class="flex items-center justify-between mb-4 border-b-2 border-slate-200 dark:border-slate-800 pb-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-1.5 h-6 bg-brand-red rounded-full"></span>
+          <h2 id="grid-section-title" class="font-headline text-xl sm:text-2xl text-brand-navy dark:text-white">
+            ప్రధాన వార్తలు
+          </h2>
+        </div>
+        <span id="article-count-label" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-semibold"></span>
+      </div>
+
+      <!-- Public vs Private Jobs Sub-Filter Bar (Visible when ఉద్యోగాలు tab is active) -->
+      <div id="jobs-subfilter-bar" class="hidden flex-wrap items-center gap-2 mb-4 bg-white dark:bg-[#111827] p-3 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs">
+        <span class="text-xs font-bold text-slate-600 dark:text-slate-300 mr-1">ఉద్యోగ విభాగం:</span>
+        <button type="button" onclick="App.setJobFilter('all')" data-jf="all"
+          class="job-filter-btn bg-brand-red text-white px-3 py-1 rounded-lg text-xs font-bold cursor-pointer">అన్నీ (ప్రభుత్వ & ప్రైవేట్)</button>
+        <button type="button" onclick="App.setJobFilter('public')" data-jf="public"
+          class="job-filter-btn bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 px-3 py-1 rounded-lg text-xs font-bold cursor-pointer">🏛️ ప్రభుత్వ ఉద్యోగాలు (Public)</button>
+        <button type="button" onclick="App.setJobFilter('private')" data-jf="private"
+          class="job-filter-btn bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 px-3 py-1 rounded-lg text-xs font-bold cursor-pointer">💻 ప్రైవేట్ & IT ఉద్యోగాలు (Private)</button>
+      </div>
+
+      <div id="news-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- News Cards or Skeletons rendered dynamically -->
+      </div>
+
+        <div id="empty-state" class="hidden text-center py-14 bg-white dark:bg-[#111827] rounded-xl border border-slate-200 dark:border-slate-800">
+        <div class="text-4xl mb-3">📰</div>
+        <h3 class="font-headline text-xl text-slate-800 dark:text-slate-100 mb-1">వార్తలు కనుగొనబడలేదు</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">
+          మీరు వెతికిన పదానికి సరిపోయే వార్తలు ప్రస్తుతం అందుబాటులో లేవు.
+        </p>
+        <button type="button" onclick="App.clearFilters()"
+          class="bg-brand-red hover:bg-brand-redDark text-white px-4 py-2 rounded-lg text-sm font-semibold transition cursor-pointer">
+          అన్ని వార్తలు చూడండి
+        </button>
+      </div>
+    </section>
+
+    <!-- ENGAGEMENT ROW: LIVE POLL + TELUGU CITIES WEATHER WIDGET -->
+    <section aria-label="నేటి పోల్ మరియు వాతావరణ సమాచారం" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Interactive Reader Poll (7 cols) -->
+      <div class="lg:col-span-7 bg-white dark:bg-[#111827] rounded-xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3 border-b border-slate-200 dark:border-slate-800 pb-2">
+            <div class="flex items-center gap-2">
+              <span class="bg-brand-red text-white text-[11px] font-bold px-2 py-0.5 rounded">ప్రజాభిప్రాయం</span>
+              <h2 class="font-headline text-lg text-brand-navy dark:text-white">నేటి ట్రెండింగ్ పోల్</h2>
+            </div>
+            <div class="flex items-center gap-1.5 text-xs">
+              <button type="button" onclick="App.cyclePoll(-1)" class="px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer font-bold" title="మునుపటి పోల్">‹</button>
+              <span id="poll-counter" class="text-slate-500 dark:text-slate-400 font-semibold">1 / 3</span>
+              <button type="button" onclick="App.cyclePoll(1)" class="px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer font-bold" title="తదుపరి పోల్">›</button>
+            </div>
+          </div>
+
+          <p id="poll-question" class="font-bold text-slate-900 dark:text-white text-sm sm:text-base mb-3 leading-snug"></p>
+          <div id="poll-options" class="space-y-2.5"></div>
+        </div>
+
+        <div class="mt-4 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+          <span id="poll-total-votes" class="font-semibold"></span>
+          <span id="poll-status-msg" class="text-emerald-600 dark:text-emerald-400 font-bold"></span>
+        </div>
+      </div>
+
+      <!-- Telugu Cities Weather & Live Bullion Markets Widget (5 cols) -->
+      <div class="lg:col-span-5 space-y-4">
+        <div class="bg-white dark:bg-[#111827] rounded-xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3 border-b border-slate-200 dark:border-slate-800 pb-2">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">🌤️</span>
+              <h2 class="font-headline text-lg text-brand-navy dark:text-white">తెలుగు రాష్ట్రాల వాతావరణం</h2>
+            </div>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">లైవ్ ఉష్ణోగ్రతలు</span>
+          </div>
+          <div id="weather-grid" class="grid grid-cols-2 gap-3 text-sm">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-[#111827] rounded-xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3 border-b border-slate-200 dark:border-slate-800 pb-2">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">💰</span>
+              <h2 class="font-headline text-lg text-brand-navy dark:text-white">బంగారం, వెండి & E-Paper</h2>
+            </div>
+            <a href="/api/epaper" target="_blank" rel="noopener noreferrer"
+              class="bg-brand-navy hover:bg-brand-navyDark text-white text-[11px] font-bold px-2.5 py-1 rounded transition">
+              📄 నేటి E-Paper
+            </a>
+          </div>
+          <div id="markets-grid" class="space-y-2 text-xs">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 6. FOOTER ==================== -->
+  <footer class="bg-[#071D49] text-slate-300 border-t-4 border-brand-red mt-10">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-8 grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
+      <div>
+        <div class="flex items-center gap-2.5 mb-2">
+          <span class="bg-amber-400 text-slate-900 font-headline px-2 py-0.5 rounded text-sm">తెలుగు</span>
+          <span class="font-headline text-lg text-white">తెలుగు వార్తా వేదిక</span>
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          ఆంధ్రప్రదేశ్, తెలంగాణ మరియు ప్రపంచవ్యాప్త తెలుగు పాఠకుల కోసం వేగవంతమైన, విశ్వసనీయమైన డిజిటల్ వార్తా వేదిక.
+        </p>
+      </div>
+
+      <div>
+        <h4 class="font-bold text-white mb-2.5 text-sm">విభాగాలు</h4>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs">
+          <button type="button" onclick="App.selectCategory('ap')" class="text-left hover:text-amber-300 cursor-pointer">• ఆంధ్రప్రదేశ్</button>
+          <button type="button" onclick="App.selectCategory('tg')" class="text-left hover:text-amber-300 cursor-pointer">• తెలంగాణ</button>
+          <button type="button" onclick="App.selectCategory('national')" class="text-left hover:text-amber-300 cursor-pointer">• జాతీయం</button>
+          <button type="button" onclick="App.selectCategory('world')" class="text-left hover:text-amber-300 cursor-pointer">• ప్రపంచం</button>
+          <button type="button" onclick="App.selectCategory('business')" class="text-left hover:text-amber-300 cursor-pointer">• బిజినెస్</button>
+          <button type="button" onclick="App.selectCategory('politics')" class="text-left hover:text-amber-300 cursor-pointer">• పాలిటిక్స్</button>
+          <button type="button" onclick="App.selectCategory('tech')" class="text-left hover:text-amber-300 cursor-pointer">• సాంకేతికత & AI</button>
+          <button type="button" onclick="App.selectCategory('sports')" class="text-left hover:text-amber-300 cursor-pointer">• క్రీడలు</button>
+          <button type="button" onclick="App.selectCategory('cinema')" class="text-left hover:text-amber-300 cursor-pointer">• సినిమా</button>
+          <button type="button" onclick="App.selectCategory('lifestyle')" class="text-left hover:text-amber-300 cursor-pointer">• లైఫ్ స్టైల్</button>
+          <button type="button" onclick="App.selectCategory('astrology')" class="text-left hover:text-amber-300 cursor-pointer">• రాశి ఫలాలు</button>
+          <button type="button" onclick="App.selectCategory('jobs')" class="text-left hover:text-amber-300 cursor-pointer">• ఉద్యోగాలు</button>
+          <button type="button" onclick="App.selectCategory('research')" class="text-left hover:text-amber-300 cursor-pointer">• రీసెర్చ్ & ఆవిష్కరణలు</button>
+          <button type="button" onclick="App.selectCategory('hyderabad_startups')" class="text-left hover:text-amber-300 cursor-pointer">• హైదరాబాద్ స్టార్టప్స్</button>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="font-bold text-white mb-2.5 text-sm">సమాచార గమనిక (Disclaimer)</h4>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          ఈ పోర్టల్‌లో ప్రచురించబడే వార్తలు Google News Telugu RSS, NewsData.io, GNews.io మరియు విశ్వసనీయ వార్తా సంస్థల నుండి సేకరించబడతాయి. పూర్తి వార్తల కోసం సంబంధిత మూల లింక్‌ను సందర్శించండి.
+        </p>
+      </div>
+    </div>
+    <div class="bg-[#04122E] text-center py-3 text-xs text-slate-400 border-t border-white/10">
+      © <span id="footer-year">2026</span> తెలుగు వార్తా వేదిక (Telugu Vaartha Vedika). అన్ని హక్కులు ప్రత్యేకించబడినవి.
+    </div>
+  </footer>
+
+  <!-- ==================== 7. ARTICLE READER MODAL ==================== -->
+  <div id="article-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-xs p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="modal-headline">
+    <div class="bg-white dark:bg-[#111827] rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-700 animate-fadeIn">
+      <!-- Modal Top Image -->
+      <div class="relative aspect-video w-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+        <img id="modal-image" src="" alt="వార్త చిత్రం" referrerpolicy="no-referrer" class="w-full h-full object-cover" />
+        <button type="button" onclick="App.closeArticleModal()"
+          class="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/70 hover:bg-brand-red text-white flex items-center justify-center text-lg font-bold transition cursor-pointer"
+          aria-label="మూసివేయండి">
+          ✕
+        </button>
+        <span id="modal-category-badge" class="absolute bottom-3 left-3 bg-brand-red text-white text-xs font-bold px-3 py-1 rounded shadow">
+          వార్త
+        </span>
+      </div>
+
+      <!-- Modal Content -->
+      <div class="p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <span id="modal-source" class="font-bold text-brand-navy dark:text-amber-300 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded"></span>
+          <span id="modal-time" class="font-medium"></span>
+        </div>
+
+        <h2 id="modal-headline" class="font-headline text-xl sm:text-2xl text-slate-900 dark:text-white leading-snug"></h2>
+
+        <p id="modal-summary" class="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed"></p>
+
+        <!-- 60-Word AI 3-Bullet Summary Box -->
+        <div id="modal-ai-summary-box" class="hidden bg-blue-50 dark:bg-slate-800/80 border border-blue-200 dark:border-slate-700 rounded-xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between text-xs font-bold text-brand-navy dark:text-amber-300">
+            <span>✨ 60 పదాల షార్ట్ న్యూస్ (3 పాయింట్ల సారాంశం)</span>
+            <span id="modal-ai-engine" class="text-[10px] opacity-75"></span>
+          </div>
+          <ul id="modal-ai-bullets" class="list-disc pl-5 text-xs sm:text-sm text-slate-800 dark:text-slate-200 space-y-1"></ul>
+        </div>
+
+        <!-- Action Bar -->
+        <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <a id="modal-external-link" href="#" target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 bg-brand-red hover:bg-brand-redDark text-white px-4 py-2 rounded-lg text-sm font-bold transition shadow-sm">
+              <span>పూర్తి వార్త చదవండి</span>
+              <span>↗</span>
+            </a>
+            <button type="button" onclick="App.summarizeModalArticle()"
+              class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-slate-900 px-3.5 py-2 rounded-lg text-sm font-bold transition cursor-pointer">
+              <span>✨</span>
+              <span>3 పాయింట్ల సారాంశం</span>
+            </button>
+            <button type="button" onclick="App.speakModalArticle()"
+              class="inline-flex items-center gap-1.5 bg-brand-navy hover:bg-brand-navyDark text-white px-3.5 py-2 rounded-lg text-sm font-semibold transition cursor-pointer">
+              <span>🔊</span>
+              <span>వార్త వినండి</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <a id="modal-share-whatsapp" href="#" target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg text-xs font-bold transition">
+              WhatsApp
+            </a>
+            <a id="modal-share-x" href="#" target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 bg-slate-900 hover:bg-black text-white px-3 py-2 rounded-lg text-xs font-bold transition border border-slate-700">
+              X (Twitter)
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 8. FREE API SETTINGS MODAL ==================== -->
+  <div id="api-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-xs p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="api-modal-title">
+    <div class="bg-white dark:bg-[#111827] rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+      <div class="bg-brand-navy text-white px-5 py-4 flex items-center justify-between border-b-2 border-brand-red">
+        <h2 id="api-modal-title" class="font-headline text-lg">Free API సెట్టింగ్స్</h2>
+        <button type="button" onclick="App.closeApiModal()" class="text-white/80 hover:text-white text-lg font-bold cursor-pointer">✕</button>
+      </div>
+
+      <form id="api-settings-form" onsubmit="App.saveApiSettings(event)" class="p-5 space-y-4 text-sm">
+        <div class="bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-lg p-3 text-xs text-blue-900 dark:text-blue-200 leading-relaxed">
+          డిఫాల్ట్‌గా <strong>Google News Telugu RSS (Zero-Cost)</strong> ఉపయోగించబడుతుంది. అదనపు వేగం లేదా ఫీచర్ల కోసం మీ ఉచిత NewsData.io లేదా GNews.io API కీలను ఇక్కడ సేవ్ చేయవచ్చు (మీ బ్రౌజర్ localStorage లో మాత్రమే భద్రపరచబడతాయి).
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1.5">ప్రస్తుత ఫీడ్ ప్రొవైడర్</label>
+          <select id="api-provider-select"
+            class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">
+            <option value="rss">Google News Telugu RSS (డిఫాల్ట్ - API కీ అవసరం లేదు)</option>
+            <option value="newsdata">NewsData.io (language=te)</option>
+            <option value="gnews">GNews.io (lang=te)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="newsdata-key-input" class="block font-bold text-slate-700 dark:text-slate-200 mb-1">
+            NewsData.io API Key <span class="text-xs font-normal text-slate-500">(ఐచ్ఛికం)</span>
+          </label>
+          <input id="newsdata-key-input" type="password" placeholder="pub_xxxxxxxxxxxxxxxx"
+            class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100" />
+        </div>
+
+        <div>
+          <label for="gnews-key-input" class="block font-bold text-slate-700 dark:text-slate-200 mb-1">
+            GNews.io API Key <span class="text-xs font-normal text-slate-500">(ఐచ్ఛికం)</span>
+          </label>
+          <input id="gnews-key-input" type="password" placeholder="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+            class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100" />
+        </div>
+
+        <div id="api-status-message" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+          <button type="button" onclick="App.resetApiSettings()"
+            class="text-xs text-brand-red hover:underline font-bold cursor-pointer">
+            డిఫాల్ట్‌కు రీసెట్ చేయండి
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="App.closeApiModal()"
+              class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+              రద్దు
+            </button>
+            <button type="submit"
+              class="px-4 py-2 rounded-lg bg-brand-red hover:bg-brand-redDark text-white font-bold shadow cursor-pointer">
+              సేవ్ & రీలోడ్
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 8B. LIVE TV STREAM MODAL ==================== -->
+  <div id="livetv-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-xs p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="livetv-modal-title">
+    <div class="bg-[#0B1120] text-white rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-700 overflow-hidden">
+      <div class="bg-brand-navy px-5 py-3.5 flex items-center justify-between border-b-2 border-brand-red">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-brand-red live-dot"></span>
+          <h2 id="livetv-modal-title" class="font-headline text-lg">లైవ్ తెలుగు న్యూస్ టీవీ (LIVE TV)</h2>
+          <span class="hidden sm:inline-block bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[10px] font-bold px-2 py-0.5 rounded-full">100% ఉచిత ఛానెల్స్</span>
+        </div>
+        <button type="button" onclick="App.closeLiveTvModal()" class="text-white/80 hover:text-white text-lg font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-4 space-y-3">
+        <!-- Free-to-Air Channel Switcher -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="App.switchLiveChannel('ntv')" data-ch="ntv"
+            class="live-ch-btn bg-brand-red text-white px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">NTV తెలుగు</button>
+          <button type="button" onclick="App.switchLiveChannel('v6')" data-ch="v6"
+            class="live-ch-btn bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">V6 న్యూస్</button>
+          <button type="button" onclick="App.switchLiveChannel('abn')" data-ch="abn"
+            class="live-ch-btn bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">ABN ఆంధ్రజ్యోతి</button>
+          <button type="button" onclick="App.switchLiveChannel('tentv')" data-ch="tentv"
+            class="live-ch-btn bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">10TV న్యూస్</button>
+          <button type="button" onclick="App.switchLiveChannel('tv5')" data-ch="tv5"
+            class="live-ch-btn bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">TV5 న్యూస్</button>
+          <button type="button" onclick="App.switchLiveChannel('sakshi')" data-ch="sakshi"
+            class="live-ch-btn bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">సాక్షి టీవీ</button>
+          <button type="button" onclick="App.switchLiveChannel('hmtv')" data-ch="hmtv"
+            class="live-ch-btn bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">HMTV లైవ్</button>
+        </div>
+
+        <!-- 16:9 YouTube Live Embed -->
+        <div class="relative aspect-video w-full bg-black rounded-xl overflow-hidden border border-slate-800">
+          <iframe id="livetv-iframe" class="w-full h-full" src="" title="Live Telugu News TV"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen></iframe>
+        </div>
+
+        <!-- Quick Live/Recent Video Switcher for Selected Channel -->
+        <div id="livetv-playlist-strip" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+          <span id="livetv-now-playing" class="text-slate-200 font-semibold truncate max-w-md">లోడ్ అవుతోంది...</span>
+          <a id="livetv-yt-link" href="https://www.youtube.com/@NTVTelugu/live" target="_blank" rel="noopener noreferrer"
+            class="bg-brand-red hover:bg-brand-redDark text-white px-3 py-1.5 rounded-lg font-bold transition shrink-0">YouTube లో లైవ్ చూడండి ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 9. MODULAR APPLICATION SCRIPT ==================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      /* ---------- 1. CATEGORIES & RSS QUERIES ---------- */
+      const CATEGORIES = [
+        { id: 'all', label: 'అన్నీ', rssUrl: 'https://tv9telugu.com/feed', query: 'తెలుగు వార్తలు OR ఆంధ్రప్రదేశ్ OR తెలంగాణ', color: '#D91E18', icon: '📰', preload: true },
+        { id: 'ap', label: 'ఆంధ్రప్రదేశ్', rssUrl: 'https://tv9telugu.com/andhra-pradesh/feed', query: 'ఆంధ్రప్రదేశ్ వార్తలు అమరావతి విశాఖపట్నం', color: '#0B5ED7', icon: '🏛️', preload: true },
+        { id: 'tg', label: 'తెలంగాణ', rssUrl: 'https://tv9telugu.com/telangana/feed', query: 'తెలంగాణ వార్తలు హైదరాబాద్', color: '#BE185D', icon: '🌆', preload: true },
+        { id: 'national', label: 'జాతీయం', rssUrl: 'https://tv9telugu.com/national/feed', query: 'భారతదేశం జాతీయ వార్తలు ఢిల్లీ', color: '#047857', icon: '🇮🇳', preload: true },
+        { id: 'world', label: 'ప్రపంచం', rssUrl: 'https://tv9telugu.com/world/feed', query: 'ప్రపంచ వార్తలు అంతర్జాతీయం తెలుగు', color: '#0284C7', icon: '🌍', preload: true },
+        { id: 'business', label: 'బిజినెస్', rssUrl: 'https://tv9telugu.com/business/feed', query: 'బిజినెస్ బంగారం ధరలు మార్కెట్ తెలుగు', color: '#0F766E', icon: '💹', preload: true },
+        { id: 'politics', label: 'పాలిటిక్స్', rssUrl: 'https://tv9telugu.com/politics/feed', query: 'తెలుగు పాలిటిక్స్ రాజకీయాలు', color: '#991B1B', icon: '🗳️', preload: false },
+        { id: 'tech', label: 'సాంకేతికత & AI', rssUrl: 'https://tv9telugu.com/technology/feed', query: 'టెక్నాలజీ AI ఆర్టిఫిషియల్ ఇంటెలిజెన్స్ తెలుగు', color: '#6D28D9', icon: '🤖', preload: true },
+        { id: 'sports', label: 'క్రీడలు', rssUrl: 'https://tv9telugu.com/sports/feed', query: 'క్రికెట్ క్రీడలు భారత్ తెలుగు', color: '#B45309', icon: '🏏', preload: true },
+        { id: 'cinema', label: 'సినిమా', rssUrl: 'https://tv9telugu.com/entertainment/feed', query: 'టాలీవుడ్ తెలుగు సినిమా వార్తలు', color: '#E11D48', icon: '🎬', preload: true },
+        { id: 'lifestyle', label: 'లైఫ్ స్టైల్', rssUrl: 'https://tv9telugu.com/lifestyle/feed', query: 'ఆరోగ్యం లైఫ్ స్టైల్ తెలుగు', color: '#059669', icon: '🌿', preload: false },
+        { id: 'astrology', label: 'రాశి ఫలాలు', rssUrl: 'https://tv9telugu.com/astrology/feed', query: 'రాశి ఫలాలు జ్యోతిష్యం తెలుగు', color: '#7C3AED', icon: '🔮', preload: false },
+        { id: 'jobs', label: 'ఉద్యోగాలు', rssUrl: 'https://tv9telugu.com/career-jobs/feed', query: 'ఉద్యోగాలు నోటిఫికేషన్ తెలుగు', color: '#2563EB', icon: '💼', preload: false },
+        { id: 'research', label: 'రీసెర్చ్ & ఆవిష్కరణలు', customFetcher: 'research', query: 'LinkedIn trending research OR "new discovery" AI science breakthrough', googleLang: 'en', color: '#4338CA', icon: '🔬', preload: false },
+        { id: 'hyderabad_startups', label: 'హైదరాబాద్ స్టార్టప్స్', customFetcher: 'hyderabad_startups', query: 'Hyderabad startup OR T-Hub OR Hyderabad tech funding', googleLang: 'en', color: '#0D9488', icon: '🚀', preload: false }
+      ];
+
+      /* ---------- 2. DETERMINISTIC CATEGORY FALLBACK THUMBNAILS (SVG Data URIs) ---------- */
+      function buildCategoryFallbackSvg(categoryId) {
+        const cat = CATEGORIES.find(c => c.id === categoryId) || CATEGORIES[0];
+        const svg = `
+          <svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+            <defs>
+              <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#071D49"/>
+                <stop offset="60%" stop-color="${cat.color}"/>
+                <stop offset="100%" stop-color="#0F172A"/>
+              </linearGradient>
+            </defs>
+            <rect width="800" height="450" fill="url(#g)"/>
+            <circle cx="690" cy="95" r="140" fill="rgba(255,255,255,0.06)"/>
+            <circle cx="110" cy="370" r="110" fill="rgba(255,255,255,0.05)"/>
+            <text x="400" y="215" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="64">${cat.icon}</text>
+            <text x="400" y="290" text-anchor="middle" fill="#FFFFFF" font-family="Noto Sans Telugu, sans-serif" font-size="34" font-weight="bold">${cat.label}</text>
+            <text x="400" y="335" text-anchor="middle" fill="rgba(255,255,255,0.75)" font-family="Noto Sans Telugu, sans-serif" font-size="18">తెలుగు వార్తా వేదిక</text>
+          </svg>`;
+        return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+      }
+
+      const FALLBACK_THUMBS = Object.fromEntries(
+        CATEGORIES.map(c => [c.id, buildCategoryFallbackSvg(c.id)])
+      );
+
+      /* ---------- 3. SMART FALLBACK ENGINE (Realistic Telugu News across all 7 categories) ---------- */
+      function getFallbackArticles() {
+        const now = Date.now();
+        const minsAgo = m => new Date(now - m * 60000).toISOString();
+
+        return [
+          {
+            id: 'fb-ap-1',
+            category: 'ap',
+            title: 'అమరావతి రాజధాని నిర్మాణ పనులకు కొత్త వేగం — మౌలిక సదుపాయాలపై ప్రత్యేక దృష్టి',
+            summary: 'ఆంధ్రప్రదేశ్ రాజధాని అమరావతిలో కీలక రహదారులు, పరిపాలన భవనాలు మరియు నీటి సరఫరా ప్రాజెక్టులను వేగవంతం చేయాలని రాష్ట్ర ప్రభుత్వం అధికారులను ఆదేశించింది. త్వరలోనే అంతర్జాతీయ సంస్థలతో కొత్త ఒప్పందాలు కుదరనున్నాయి.',
+            source: 'తెలుగు వార్తా వేదిక బ్యూరో',
+            publishedAt: minsAgo(12),
+            url: 'https://news.google.com/search?q=Amaravati+Andhra+Pradesh&hl=te&gl=IN&ceid=IN:te',
+            image: FALLBACK_THUMBS.ap
+          },
+          {
+            id: 'fb-tg-1',
+            category: 'tg',
+            title: 'హైదరాబాద్ మెట్రో రెండో దశ విస్తరణకు ప్రణాళికలు సిద్ధం — ఐటీ కారిడార్‌కు భారీ ఊరట',
+            summary: 'నగరంలో పెరుగుతున్న ట్రాఫిక్ రద్దీని తగ్గించేందుకు హైదరాబాద్ మెట్రో రైలు రెండో దశ కారిడార్ల పనులను ప్రాధాన్యతగా చేపట్టనున్నట్లు తెలంగాణ ప్రభుత్వం ప్రకటించింది. ఎయిర్‌పోర్ట్ మార్గంతో పాటు పాతబస్తీ కనెక్టివిటీపై దృష్టి సారించారు.',
+            source: 'హైదరాబాద్ డెస్క్',
+            publishedAt: minsAgo(24),
+            url: 'https://news.google.com/search?q=Hyderabad+Metro+Telangana&hl=te&gl=IN&ceid=IN:te',
+            image: FALLBACK_THUMBS.tg
+          },
+          {
+            id: 'fb-nat-1',
+            category: 'national',
+            title: 'డిజిటల్ ఇండియా మిషన్‌లో కొత్త మైలురాయి — గ్రామీణ ప్రాంతాల్లో హై-స్పీడ్ ఇంటర్నెట్ విస్తరణ',
+            summary: 'దేశవ్యాప్తంగా లక్షలాది గ్రామ పంచాయతీలకు ఆప్టికల్ ఫైబర్ నెట్‌వర్క్ ద్వారా వేగవంతమైన ఇంటర్నెట్ సేవలను అందించే కార్యక్రమం వేగంగా కొనసాగుతోంది. దీని ద్వారా విద్య, వైద్యం మరియు ఈ-గవర్నెన్స్ సేవలు మరింత చేరువయ్యాయి.',
+            source: 'జాతీయ వార్తా విభాగం',
+            publishedAt: minsAgo(38),
+            url: 'https://news.google.com/search?q=Digital+India&hl=te&gl=IN&ceid=IN:te',
+            image: FALLBACK_THUMBS.national
+          },
+          {
+            id: 'fb-tech-1',
+            category: 'tech',
+            title: 'భారతీయ భాషల్లో కొత్త జనరేటివ్ AI మోడల్స్ — తెలుగులో వాయిస్, టెక్స్ట్ సేవలకు పెరిగిన ఆదరణ',
+            summary: 'ఆర్టిఫిషియల్ ఇంటెలిజెన్స్ రంగంలో ప్రాంతీయ భాషలకు ప్రాధాన్యత పెరుగుతోంది. తెలుగు సహా భారతీయ భాషల్లో ఖచ్చితమైన అనువాదం, వాయిస్ అసిస్టెంట్‌లు మరియు విద్యా సంబంధిత AI టూల్స్‌ను టెక్ సంస్థలు అందుబాటులోకి తెస్తున్నాయి.',
+            source: 'టెక్ & AI డెస్క్',
+            publishedAt: minsAgo(49),
+            url: 'https://news.google.com/search?q=AI+Technology+India&hl=te&gl=IN&ceid=IN:te',
+            image: FALLBACK_THUMBS.tech
+          },
+          {
+            id: 'fb-sports-1',
+            category: 'sports',
+            title: 'టీమిండియా యువ ఆటగాళ్ల అద్భుత ప్రదర్శన — కీలక సిరీస్‌లో భారత్ ఘన విజయం',
+            summary: 'బ్యాటింగ్ మరియు బౌలింగ్ విభాగాల్లో సమిష్టిగా రాణించిన భారత జట్టు ప్రత్యర్థిపై అద్భుత విజయాన్ని నమోదు చేసింది. యువ క్రికెటర్ల ఆత్మవిశ్వాసం రాబోయే టోర్నమెంట్లకు మంచి సంకేతమని క్రీడా విశ్లేషకులు ప్రశంసించారు.',
+            source: 'క్రీడా విభాగం',
+            publishedAt: minsAgo(65),
+            url: 'https://news.google.com/search?q=Indian+Cricket+Team&hl=te&gl=IN&ceid=IN:te',
+            image: FALLBACK_THUMBS.sports
+          },
+          {
+            id: 'fb-cinema-1',
+            category: 'cinema',
+            title: 'టాలీవుడ్ పాన్-ఇండియా చిత్రాలకు ప్రపంచవ్యాప్తంగా భారీ క్రేజ్ — కొత్త టీజర్లకు రికార్డు వ్యూస్',
+            summary: 'తెలుగు చలనచిత్ర పరిశ్రమ నుండి రానున్న భారీ బడ్జెట్ చిత్రాల టీజర్లు మరియు పాటలు సోషల్ మీడియాలో ట్రెండింగ్‌లో నిలిచాయి. విజువల్ ఎఫెక్ట్స్ మరియు సంగీతంపై ప్రేక్షకుల నుండి ప్రశంసలు వెల్లువెత్తుతున్నాయి.',
+            source: 'సినిమా డెస్క్',
+            publishedAt: minsAgo(82),
+            url: 'https://news.google.com/search?q=Tollywood+Telugu+Cinema&hl=te&gl=IN&ceid=IN:te',
+            image: FALLBACK_THUMBS.cinema
+          },
+          {
+            id: 'fb-ap-2',
+            category: 'ap',
+            title: 'విశాఖపట్నంలో కొత్త ఐటీ పార్క్ మరియు డేటా సెంటర్‌కు సన్నాహాలు — యువతకు ఉపాధి అవకాశాలు',
+            summary: 'తీరప్రాంత నగరమైన విశాఖపట్నాన్ని టెక్నాలజీ హబ్‌గా తీర్చిదిద్దేందుకు ప్రభుత్వం ప్రత్యేక ప్రోత్సాహకాలను ప్రకటించింది. పలు ఐటీ కంపెనీలు తమ కార్యకలాపాలను ప్రారంభించేందుకు ఆసక్తి చూపుతున్నాయి.',
+            source: 'విశాఖ ప్రతినిధి',
+            publishedAt: minsAgo(110),
+            url: 'https://news.google.com/search?q=Visakhapatnam+IT&hl=te&gl=IN&ceid=IN:te',
+            image: FALLBACK_THUMBS.ap
+          },
+          {
+            id: 'fb-tg-2',
+            category: 'tg',
+            title: 'తెలంగాణలో రైతులకు సాగునీటి ప్రాజెక్టుల సమీక్ష — ఖరీఫ్ సీజన్‌కు ముందస్తు ఏర్పాట్లు',
+            summary: 'రాష్ట్రంలోని ప్రధాన జలాశయాల్లో నీటి నిల్వలను సమీక్షించిన అధికారులు, కాలువల మరమ్మతులు మరియు విత్తన సరఫరాపై కార్యాచరణ ప్రణాళికను సిద్ధం చేశారు.',
+            source: 'తెలంగాణ డెస్క్',
+            publishedAt: minsAgo(135),
+            url: 'https://news.google.com/search?q=Telangana+Agriculture&hl=te&gl=IN&ceid=IN:te',
+            image: FALLBACK_THUMBS.tg
+          },
+          {
+            id: 'fb-nat-2',
+            category: 'national',
+            title: 'వందే భారత్ ఎక్స్‌ప్రెస్ నెట్‌వర్క్ విస్తరణ — మరిన్ని ప్రధాన నగరాల మధ్య వేగవంతమైన ప్రయాణం',
+            summary: 'భారతీయ రైల్వే ప్రయాణికుల సౌకర్యార్థం కొత్త వందే భారత్ రైళ్లను ప్రారంభించేందుకు సన్నాహాలు చేస్తోంది. ఆధునిక భద్రతా వ్యవస్థలు మరియు తక్కువ ప్రయాణ సమయం వీటి ప్రత్యేకత.',
+            source: 'జాతీయ విభాగం',
+            publishedAt: minsAgo(160),
+            url: 'https://news.google.com/search?q=Vande+Bharat+Express&hl=te&gl=IN&ceid=IN:te',
+            image: FALLBACK_THUMBS.national
+          },
+          {
+            id: 'fb-tech-2',
+            category: 'tech',
+            title: 'సైబర్ భద్రతపై పెరిగిన అవగాహన — డిజిటల్ చెల్లింపుల్లో టూ-ఫ్యాక్టర్ అథెంటికేషన్ తప్పనిసరి',
+            summary: 'ఆన్‌లైన్ మోసాలను అరికట్టేందుకు బ్యాంకులు మరియు యూపీఐ యాప్‌లు కొత్త భద్రతా ఫీచర్లను ప్రవేశపెడుతున్నాయి. అనుమానాస్పద లింకుల పట్ల అప్రమత్తంగా ఉండాలని నిపుణులు సూచిస్తున్నారు.',
+            source: 'టెక్నాలజీ డెస్క్',
+            publishedAt: minsAgo(195),
+            url: 'https://news.google.com/search?q=Cyber+Security+UPI+India&hl=te&gl=IN&ceid=IN:te',
+            image: FALLBACK_THUMBS.tech
+          },
+          {
+            id: 'fb-sports-2',
+            category: 'sports',
+            title: 'బ్యాడ్మింటన్, అథ్లెటిక్స్‌లో తెలుగు క్రీడాకారుల సత్తా — అంతర్జాతీయ పోటీలకు ఎంపిక',
+            summary: 'జాతీయ స్థాయిలో రాణించిన పలువురు తెలుగు క్రీడాకారులు రాబోయే అంతర్జాతీయ టోర్నమెంట్లకు అర్హత సాధించారు. హైదరాబాద్‌లోని అకాడమీల్లో కఠిన శిక్షణ కొనసాగుతోంది.',
+            source: 'క్రీడా డెస్క్',
+            publishedAt: minsAgo(220),
+            url: 'https://news.google.com/search?q=Badminton+India+Hyderabad&hl=te&gl=IN&ceid=IN:te',
+            image: FALLBACK_THUMBS.sports
+          },
+          {
+            id: 'fb-cinema-2',
+            category: 'cinema',
+            title: 'ఓటీటీ వేదికలపై తెలుగు వెబ్ సిరీస్‌ల హవా — విభిన్న కథాంశాలతో ప్రేక్షకులను ఆకట్టుకుంటున్న మేకర్స్',
+            summary: 'థియేటర్లతో పాటు డిజిటల్ స్ట్రీమింగ్ ప్లాట్‌ఫామ్‌లలోనూ తెలుగు కంటెంట్‌కు మంచి ఆదరణ లభిస్తోంది. క్రైమ్ థ్రిల్లర్లు మరియు కుటుంబ కథా చిత్రాలు మంచి వ్యూయర్‌షిప్ సాధిస్తున్నాయి.',
+            source: 'ఎంటర్‌టైన్‌మెంట్',
+            publishedAt: minsAgo(250),
+            url: 'https://news.google.com/search?q=Telugu+OTT+Movies&hl=te&gl=IN&ceid=IN:te',
+            image: FALLBACK_THUMBS.cinema
+          },
+          {
+            id: 'fb-world-1',
+            category: 'world',
+            title: 'అంతర్జాతీయ మార్కెట్లు మరియు గ్లోబల్ ఎనర్జీ రంగంలో కీలక పరిణామాలు — ఆసియా దేశాల ఆర్థిక సదస్సు',
+            summary: 'ప్రపంచవ్యాప్తంగా వాణిజ్య ఒప్పందాలు, క్లీన్ ఎనర్జీ పెట్టుబడులు మరియు సాంకేతిక సహకారంపై ప్రధాన దేశాల నేతలు చర్చించారు.',
+            source: 'ప్రపంచ వార్తల డెస్క్',
+            publishedAt: minsAgo(75),
+            url: 'https://news.google.com/search?q=World+News+Telugu&hl=te&gl=IN&ceid=IN:te',
+            image: FALLBACK_THUMBS.world
+          },
+          {
+            id: 'fb-business-1',
+            category: 'business',
+            title: 'బంగారం, వెండి ధరల్లో మార్పులు — డిజిటల్ చెల్లింపులు మరియు యూపీఐ లావాదేవీల్లో కొత్త రికార్డులు',
+            summary: 'దేశీయ బులియన్ మార్కెట్లో బంగారం ధరల కదలికలతో పాటు, రిటైల్ మరియు బ్యాంకింగ్ రంగంలో డిజిటల్ లావాదేవీలు గణనీయంగా పెరిగాయి.',
+            source: 'బిజినెస్ డెస్క్',
+            publishedAt: minsAgo(90),
+            url: 'https://news.google.com/search?q=Business+Gold+Price+Telugu&hl=te&gl=IN&ceid=IN:te',
+            image: FALLBACK_THUMBS.business
+          },
+          {
+            id: 'fb-politics-1',
+            category: 'politics',
+            title: 'తెలుగు రాష్ట్రాల్లో అసెంబ్లీ, స్థానిక సంస్థల సమీక్షలు — అభివృద్ధి కార్యక్రమాలపై నేతల ప్రకటనలు',
+            summary: 'ప్రజా సంక్షేమ పథకాల అమలు మరియు నియోజకవర్గ అభివృద్ధి పనులపై అధికార, ప్రతిపక్ష నేతలు కీలక సమావేశాలు నిర్వహించారు.',
+            source: 'పాలిటిక్స్ డెస్క్',
+            publishedAt: minsAgo(105),
+            url: 'https://news.google.com/search?q=Telugu+Politics&hl=te&gl=IN&ceid=IN:te',
+            image: FALLBACK_THUMBS.politics
+          },
+          {
+            id: 'fb-lifestyle-1',
+            category: 'lifestyle',
+            title: 'శీతాకాలంలో ఆరోగ్య సంరక్షణ — రోగనిరోధక శక్తిని పెంచే ఆహార అలవాట్లపై వైద్యుల సూచనలు',
+            summary: 'వాతావరణ మార్పుల నేపథ్యంలో సీజనల్ వ్యాధుల నుండి రక్షణ పొందేందుకు సమతుల్య ఆహారం, వ్యాయామం అవసరమని నిపుణులు సూచిస్తున్నారు.',
+            source: 'హెల్త్ & లైఫ్ స్టైల్',
+            publishedAt: minsAgo(150),
+            url: 'https://news.google.com/search?q=Health+Lifestyle+Telugu&hl=te&gl=IN&ceid=IN:te',
+            image: FALLBACK_THUMBS.lifestyle
+          },
+          {
+            id: 'fb-astrology-1',
+            category: 'astrology',
+            title: 'నేటి రాశి ఫలాలు — గ్రహ సంచారంతో ఏ రాశుల వారికి శుభ ఫలితాలు కలగనున్నాయో తెలుసుకోండి',
+            summary: 'మేషం నుండి మీనం వరకు 12 రాశుల వారికి ఉద్యోగ, వ్యాపార మరియు కుటుంబ పరంగా నేటి దినఫలాలు.',
+            source: 'రాశి ఫలాలు డెస్క్',
+            publishedAt: minsAgo(180),
+            url: 'https://news.google.com/search?q=Rasi+Phalalu+Telugu&hl=te&gl=IN&ceid=IN:te',
+            image: FALLBACK_THUMBS.astrology
+          },
+          {
+            id: 'fb-jobs-1',
+            category: 'jobs',
+            jobType: 'public',
+            title: 'ప్రభుత్వ ఉద్యోగాలు (Public): TSPSC, APPSC, SSC & రైల్వేలో కొత్త నోటిఫికేషన్లు — దరఖాస్తు విధానం',
+            summary: 'కేంద్ర, రాష్ట్ర ప్రభుత్వ శాఖల్లో గ్రూప్స్, పోలీస్, రైల్వే మరియు బ్యాంకింగ్ ఖాళీలకు అర్హతలు, వయోపరిమితి మరియు చివరి తేదీల పూర్తి వివరాలు.',
+            source: 'ప్రభుత్వ ఉద్యోగ డెస్క్',
+            publishedAt: minsAgo(110),
+            url: 'https://news.google.com/search?q=APPSC+TSPSC+SSC+RRB+Jobs+Telugu&hl=te&gl=IN&ceid=IN:te',
+            image: FALLBACK_THUMBS.jobs
+          },
+          {
+            id: 'fb-jobs-2',
+            category: 'jobs',
+            jobType: 'private',
+            title: 'ప్రైవేట్ & IT ఉద్యోగాలు: హైదరాబాద్, విశాఖపట్నం టెక్ కంపెనీల్లో ఫ్రెషర్లు & అనుభవజ్ఞులకు భారీ రిక్రూట్‌మెంట్',
+            summary: 'హైటెక్ సిటీ, గచ్చిబౌలిలోని MNCలు మరియు స్టార్టప్‌లలో సాఫ్ట్‌వేర్ డెవలపర్, AI ఇంజనీర్, డేటా అనలిస్ట్ పోస్టులకు వాక్-ఇన్ ఇంటర్వ్యూలు.',
+            source: 'ప్రైవేట్ & IT జాబ్స్ డెస్క్',
+            publishedAt: minsAgo(145),
+            url: 'https://news.google.com/search?q=Hyderabad+IT+Private+Jobs+Telugu&hl=te&gl=IN&ceid=IN:te',
+            image: FALLBACK_THUMBS.jobs
+          },
+          {
+            id: 'fb-research-1',
+            category: 'research',
+            title: 'LinkedIn ట్రెండింగ్ రీసెర్చ్: జెనరేటివ్ AI, క్వాంటమ్ కంప్యూటింగ్ & బయోటెక్‌లో కొత్త ఆవిష్కరణలు',
+            summary: 'ప్రపంచవ్యాప్తంగా పరిశోధకులు మరియు టెక్ నిపుణులు చర్చిస్తున్న తాజా AI రీసెర్చ్ పేపర్లు, మెటీరియల్ సైన్స్ మరియు హెల్త్‌కేర్ ఆవిష్కరణల సమీక్ష.',
+            source: 'రీసెర్చ్ & ఇన్నోవేషన్ డెస్క్',
+            publishedAt: minsAgo(95),
+            url: 'https://news.google.com/search?q=LinkedIn+trending+research+AI+discoveries&hl=en-IN&gl=IN&ceid=IN:en',
+            image: FALLBACK_THUMBS.research
+          },
+          {
+            id: 'fb-hyd-startup-1',
+            category: 'hyderabad_startups',
+            title: 'హైదరాబాద్ స్టార్టప్ ఎకోసిస్టమ్‌లో కొత్త జోరు — T-Hub & డీప్‌టెక్ స్టార్టప్‌లకు భారీ పెట్టుబడులు',
+            summary: 'హైదరాబాద్‌లోని సైబరాబాద్, ఫైనాన్షియల్ డిస్ట్రిక్ట్ మరియు T-Hub కేంద్రంగా AI, ఫార్మా-టెక్ మరియు స్పేస్‌టెక్ స్టార్టప్‌లు కొత్త ఫండింగ్ రౌండ్లను ఆకర్షిస్తున్నాయి.',
+            source: 'హైదరాబాద్ స్టార్టప్ బ్యూరో',
+            publishedAt: minsAgo(80),
+            url: 'https://news.google.com/search?q=Hyderabad+startup+T-Hub+funding&hl=en-IN&gl=IN&ceid=IN:en',
+            image: FALLBACK_THUMBS.hyderabad_startups
+          },
+          {
+            id: 'fb-hyd-startup-2',
+            category: 'hyderabad_startups',
+            title: 'T-Hub లో కొత్త AI & SaaS యాక్సిలరేటర్ ప్రోగ్రామ్ — 50+ తెలుగు స్టార్టప్‌లకు మెంటార్‌షిప్',
+            summary: 'తెలంగాణ ఇన్నోవేషన్ సెంటర్ T-Hub వేదికగా యువ పారిశ్రామికవేత్తల కోసం గ్లోబల్ మార్కెట్ యాక్సెస్ మరియు సీడ్ ఫండింగ్ అవకాశాలు అందుబాటులోకి వచ్చాయి.',
+            source: 'హైదరాబాద్ టెక్ డెస్క్',
+            publishedAt: minsAgo(140),
+            url: 'https://news.google.com/search?q=T-Hub+Hyderabad+startups&hl=en-IN&gl=IN&ceid=IN:en',
+            image: FALLBACK_THUMBS.hyderabad_startups
+          },
+          {
+            id: 'fb-hyd-startup-3',
+            category: 'hyderabad_startups',
+            title: 'జీనోమ్ వ్యాలీ & హైటెక్ సిటీలో బయోటెక్, ఫిన్‌టెక్ స్టార్టప్‌ల విస్తరణ — కొత్త ఉద్యోగ అవకాశాలు',
+            summary: 'హైదరాబాద్‌లోని జీనోమ్ వ్యాలీలో లైఫ్ సైన్సెస్ స్టార్టప్‌లు మరియు గచ్చిబౌలిలో ఫిన్‌టెక్ కంపెనీలు తమ ఆర్ అండ్ డి కేంద్రాలను విస్తరిస్తున్నాయి.',
+            source: 'హైదరాబాద్ బిజినెస్',
+            publishedAt: minsAgo(190),
+            url: 'https://news.google.com/search?q=Genome+Valley+Hyderabad+startups&hl=en-IN&gl=IN&ceid=IN:en',
+            image: FALLBACK_THUMBS.hyderabad_startups
+          },
+          {
+            id: 'fb-hyd-startup-4',
+            category: 'hyderabad_startups',
+            title: 'WE-Hub ద్వారా మహిళా పారిశ్రామికవేత్తలకు ప్రత్యేక నిధులు — హైదరాబాద్‌లో స్టార్టప్ సదస్సు',
+            summary: 'మహిళా ఆధారిత స్టార్టప్‌లను ప్రోత్సహించేందుకు WE-Hub కొత్త ఇంక్యుబేషన్ బ్యాచ్‌ను ప్రారంభించింది.',
+            source: 'స్టార్టప్ వార్తలు',
+            publishedAt: minsAgo(230),
+            url: 'https://news.google.com/search?q=WE+Hub+Hyderabad+startups&hl=en-IN&gl=IN&ceid=IN:en',
+            image: FALLBACK_THUMBS.hyderabad_startups
+          }
+        ];
+      }
+
+      /* ---------- 4. APPLICATION STATE ---------- */
+      const STORAGE_KEYS = {
+        theme: 'tvv_theme',
+        provider: 'tvv_api_provider',
+        newsdataKey: 'tvv_newsdata_key',
+        gnewsKey: 'tvv_gnews_key'
+      };
+
+      const State = {
+        activeCategory: 'all',
+        jobFilter: 'all',
+        searchQuery: '',
+        articles: [],
+        isLoading: true,
+        isLiveFeed: false,
+        lastUpdated: null,
+        selectedArticle: null,
+        ttsIndex: 0,
+        ttsPlaying: false
+      };
+
+      /* ---------- 5. UTILITIES (IST Clock, Relative Time, Safe HTML) ---------- */
+      const TELUGU_DAYS = ['ఆదివారం', 'సోమవారం', 'మంగళవారం', 'బుధవారం', 'గురువారం', 'శుక్రవారం', 'శనివారం'];
+      const TELUGU_MONTHS = ['జనవరి', 'ఫిబ్రవరి', 'మార్చి', 'ఏప్రిల్', 'మే', 'జూన్', 'జులై', 'ఆగస్టు', 'సెప్టెంబర్', 'అక్టోబర్', 'నవంబర్', 'డిసెంబర్'];
+
+      function getISTDate(date = new Date()) {
+        const utc = date.getTime() + date.getTimezoneOffset() * 60000;
+        return new Date(utc + 5.5 * 3600000);
+      }
+
+      function updateISTClock() {
+        const ist = getISTDate();
+        const pad = n => String(n).padStart(2, '0');
+        const dateEl = document.getElementById('ist-date');
+        const clockEl = document.getElementById('ist-clock');
+        if (dateEl) {
+          dateEl.textContent = `${TELUGU_DAYS[ist.getDay()]}, ${ist.getDate()} ${TELUGU_MONTHS[ist.getMonth()]} ${ist.getFullYear()}`;
+        }
+        if (clockEl) {
+          clockEl.textContent = `${pad(ist.getHours())}:${pad(ist.getMinutes())}:${pad(ist.getSeconds())}`;
+        }
+      }
+
+      function formatISTTime(isoString) {
+        try {
+          const d = getISTDate(new Date(isoString));
+          if (isNaN(d.getTime())) return 'ఇప్పుడే';
+          const pad = n => String(n).padStart(2, '0');
+          return `${pad(d.getHours())}:${pad(d.getMinutes())} IST`;
+        } catch {
+          return 'ఇప్పుడే';
+        }
+      }
+
+      function formatRelativeTeluguTime(isoString) {
+        const diffMs = Date.now() - new Date(isoString).getTime();
+        if (isNaN(diffMs) || diffMs < 60000) return 'ఇప్పుడే';
+        const mins = Math.floor(diffMs / 60000);
+        if (mins < 60) return `${mins} నిమిషాల క్రితం`;
+        const hrs = Math.floor(mins / 60);
+        if (hrs < 24) return `${hrs} గంటల క్రితం`;
+        const days = Math.floor(hrs / 24);
+        return `${days} రోజుల క్రితం`;
+      }
+
+      function stripHtml(html) {
+        const div = document.createElement('div');
+        div.innerHTML = html || '';
+        return (div.textContent || div.innerText || '').replace(/\s+/g, ' ').trim();
+      }
+
+      function getCategoryMeta(id) {
+        return CATEGORIES.find(c => c.id === id) || CATEGORIES[0];
+      }
+
+      function safeImageUrl(url, categoryId) {
+        if (!url || typeof url !== 'string' || !url.startsWith('http')) {
+          return FALLBACK_THUMBS[categoryId] || FALLBACK_THUMBS.all;
+        }
+        return url;
+      }
+
+      /* ---------- 6. LIVE FEED FETCHERS ---------- */
+      async function fetchWithTimeout(url, timeoutMs = 8500) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          const res = await fetch(url, { signal: controller.signal });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return await res.json();
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      function extractImageFromHtml(html) {
+        if (!html) return '';
+        const m = html.match(/<img[^>]+src=["']([^"']+)["']/i);
+        return (m && m[1] && m[1].startsWith('http')) ? m[1] : '';
+      }
+
+      const TRANSLATE_CACHE = new Map();
+
+      async function translateToTelugu(text) {
+        if (!text || /[\u0C00-\u0C7F]/.test(text)) return text;
+        if (TRANSLATE_CACHE.has(text)) return TRANSLATE_CACHE.get(text);
+        try {
+          const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=te&dt=t&q=${encodeURIComponent(text.slice(0, 450))}`;
+          const data = await fetchWithTimeout(url, 3500);
+          if (Array.isArray(data) && Array.isArray(data[0])) {
+            const translated = data[0].map(part => part[0] || '').join('').trim();
+            if (translated) {
+              TRANSLATE_CACHE.set(text, translated);
+              return translated;
+            }
+          }
+        } catch {}
+        return text;
+      }
+
+      async function translateArticlesToTelugu(items) {
+        return Promise.all(items.map(async item => {
+          if (/[\u0C00-\u0C7F]/.test(item.title) && /[\u0C00-\u0C7F]/.test(item.summary)) {
+            return item;
+          }
+          const [teTitle, teSummary] = await Promise.all([
+            translateToTelugu(item.title),
+            translateToTelugu(item.summary)
+          ]);
+          return { ...item, title: teTitle, summary: teSummary };
+        }));
+      }
+
+      async function fetchResearchDiscoveries(category) {
+        const articles = await fetchWithTimeout('https://dev.to/api/articles?tag=ai&top=7&per_page=9', 7000);
+        if (!Array.isArray(articles) || !articles.length) {
+          throw new Error('No research articles');
+        }
+        const mapped = articles.map((item, idx) => ({
+          id: `res-${idx}-${item.id || Date.now()}`,
+          category: category.id,
+          title: item.title || 'AI & Research Discovery',
+          summary: item.description || `${item.title} — రీసెర్చ్ & టెక్నాలజీ ఆవిష్కరణల పూర్తి వివరాలు చదవండి.`,
+          source: (item.user && item.user.name) ? `${item.user.name} (రీసెర్చ్)` : 'రీసెర్చ్ & ఇన్నోవేషన్ డెస్క్',
+          publishedAt: item.published_at || new Date().toISOString(),
+          url: item.url || '#',
+          image: safeImageUrl(item.cover_image || item.social_image, category.id)
+        }));
+        return await translateArticlesToTelugu(mapped);
+      }
+
+      async function fetchHyderabadStartups(category) {
+        const hydFallbacks = getFallbackArticles().filter(a => a.category === 'hyderabad_startups');
+        try {
+          const articles = await fetchWithTimeout('https://dev.to/api/articles?tag=startup&top=7&per_page=6', 7000);
+          if (Array.isArray(articles) && articles.length) {
+            const rawItems = articles.map((item, idx) => ({
+              id: `hyd-st-${idx}-${item.id || Date.now()}`,
+              category: category.id,
+              title: item.title || 'Startup Ecosystem News',
+              summary: item.description || `${item.title} — స్టార్టప్ ఎకోసిస్టమ్ మరియు టెక్నాలజీ వార్తల పూర్తి వివరాలు.`,
+              source: (item.user && item.user.name) ? `${item.user.name} (స్టార్టప్)` : 'స్టార్టప్ న్యూస్',
+              publishedAt: item.published_at || new Date().toISOString(),
+              url: item.url || '#',
+              image: safeImageUrl(item.cover_image || item.social_image, category.id)
+            }));
+            const startupItems = await translateArticlesToTelugu(rawItems);
+            // Assign real startup cover images to Hyderabad Telugu startup lead cards if available
+            hydFallbacks.forEach((fb, idx) => {
+              if (startupItems[idx] && startupItems[idx].image.startsWith('http')) {
+                fb.image = startupItems[idx].image;
+              }
+            });
+            return [...hydFallbacks, ...startupItems];
+          }
+        } catch {}
+        return hydFallbacks;
+      }
+
+      async function fetchCategoryRSS(category) {
+        if (category.customFetcher === 'research') {
+          try {
+            return await fetchResearchDiscoveries(category);
+          } catch {}
+        }
+        if (category.customFetcher === 'hyderabad_startups') {
+          return await fetchHyderabadStartups(category);
+        }
+        const sources = [];
+        if (category.rssUrl) {
+          sources.push({ url: category.rssUrl, defaultSource: 'తెలుగు న్యూస్ డెస్క్' });
+        }
+        const gLang = category.googleLang === 'en' ? 'hl=en-IN&gl=IN&ceid=IN:en' : 'hl=te&gl=IN&ceid=IN:te';
+        sources.push({
+          url: `https://news.google.com/rss/search?q=${encodeURIComponent(category.query)}&${gLang}`,
+          defaultSource: category.googleLang === 'en' ? 'Google News' : 'Google News తెలుగు'
+        });
+
+        for (const src of sources) {
+          try {
+            const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(src.url)}`;
+            const data = await fetchWithTimeout(apiUrl);
+            if (data.status === 'ok' && Array.isArray(data.items) && data.items.length > 0) {
+              return data.items.slice(0, 8).map((item, idx) => {
+                const rawHtml = (item.description || '') + ' ' + (item.content || '');
+                const cleanDesc = stripHtml(item.description || item.content || '');
+                const htmlImg = extractImageFromHtml(rawHtml);
+                const thumb = (item.thumbnail && item.thumbnail.startsWith('http'))
+                  ? item.thumbnail
+                  : (item.enclosure && item.enclosure.link && item.enclosure.link.startsWith('http'))
+                    ? item.enclosure.link
+                    : htmlImg || FALLBACK_THUMBS[category.id];
+                const titleParts = (item.title || '').split(' - ');
+                const sourceName = titleParts.length > 1 ? titleParts.pop().trim() : (item.author || src.defaultSource);
+                const cleanTitle = titleParts.join(' - ').trim() || item.title;
+
+                return {
+                  id: `rss-${category.id}-${idx}-${Date.now()}`,
+                  category: category.id,
+                  title: cleanTitle,
+                  summary: cleanDesc && cleanDesc !== cleanTitle ? cleanDesc : `${cleanTitle} — తాజా సమాచారం కోసం పూర్తి వార్తను చదవండి.`,
+                  source: sourceName,
+                  publishedAt: item.pubDate ? new Date(item.pubDate.replace(' ', 'T') + 'Z').toISOString() : new Date().toISOString(),
+                  url: item.link || '#',
+                  image: thumb
+                };
+              });
+            }
+          } catch (e) {
+            // Try next source
+          }
+        }
+        throw new Error(`No RSS items for ${category.id}`);
+      }
+
+      async function fetchNewsDataIO(apiKey, category) {
+        const qParam = category.id === 'all' ? '' : `&q=${encodeURIComponent(category.label)}`;
+        const url = `https://newsdata.io/api/1/news?apikey=${encodeURIComponent(apiKey)}&language=te${qParam}`;
+        const data = await fetchWithTimeout(url);
+        if (!Array.isArray(data.results)) throw new Error('NewsData invalid');
+        return data.results.slice(0, 12).map((item, idx) => ({
+          id: `nd-${category.id}-${idx}`,
+          category: category.id === 'all' ? 'national' : category.id,
+          title: item.title || 'తాజా వార్త',
+          summary: item.description || item.content || 'పూర్తి వివరాల కోసం అసలు వార్తను చూడండి.',
+          source: item.source_id || 'NewsData.io',
+          publishedAt: item.pubDate || new Date().toISOString(),
+          url: item.link || '#',
+          image: safeImageUrl(item.image_url, category.id)
+        }));
+      }
+
+      async function fetchGNewsIO(apiKey, category) {
+        const q = category.id === 'all' ? 'తెలుగు' : category.label;
+        const url = `https://gnews.io/api/v4/search?q=${encodeURIComponent(q)}&lang=te&max=10&apikey=${encodeURIComponent(apiKey)}`;
+        const data = await fetchWithTimeout(url);
+        if (!Array.isArray(data.articles)) throw new Error('GNews invalid');
+        return data.articles.map((item, idx) => ({
+          id: `gn-${category.id}-${idx}`,
+          category: category.id === 'all' ? 'national' : category.id,
+          title: item.title || 'తాజా వార్త',
+          summary: item.description || 'పూర్తి వివరాల కోసం అసలు వార్తను చూడండి.',
+          source: (item.source && item.source.name) || 'GNews.io',
+          publishedAt: item.publishedAt || new Date().toISOString(),
+          url: item.url || '#',
+          image: safeImageUrl(item.image, category.id)
+        }));
+      }
+
+      /* ---------- 7. RENDERING FUNCTIONS ---------- */
+      function renderCategoryTabs() {
+        const container = document.getElementById('category-tabs');
+        if (!container) return;
+        container.innerHTML = CATEGORIES.map(cat => {
+          const active = State.activeCategory === cat.id;
+          return `
+            <button type="button" onclick="App.selectCategory('${cat.id}')"
+              class="px-2.5 py-2 text-xs sm:text-[13px] font-bold whitespace-nowrap rounded-t transition cursor-pointer flex items-center gap-1 border-b-3 ${
+                active
+                  ? 'bg-brand-red text-white border-amber-300 shadow-inner'
+                  : 'text-slate-200 hover:text-white hover:bg-white/10 border-transparent'
+              }">
+              <span>${cat.icon}</span>
+              <span>${cat.label}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderSkeletons() {
+        const heroEl = document.getElementById('hero-container');
+        const gridEl = document.getElementById('news-grid');
+        const sidebarEl = document.getElementById('latest-sidebar-list');
+
+        if (heroEl) {
+          heroEl.innerHTML = `
+            <div class="bg-white dark:bg-[#111827] rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-pulse">
+              <div class="aspect-video bg-slate-200 dark:bg-slate-800"></div>
+              <div class="p-5 space-y-3">
+                <div class="h-4 w-32 bg-slate-200 dark:bg-slate-700 rounded"></div>
+                <div class="h-7 w-full bg-slate-200 dark:bg-slate-700 rounded"></div>
+                <div class="h-4 w-5/6 bg-slate-200 dark:bg-slate-700 rounded"></div>
+              </div>
+            </div>`;
+        }
+        if (sidebarEl) {
+          sidebarEl.innerHTML = Array.from({ length: 5 }).map(() => `
+            <div class="p-3.5 animate-pulse space-y-2">
+              <div class="h-3 w-20 bg-slate-200 dark:bg-slate-700 rounded"></div>
+              <div class="h-4 w-full bg-slate-200 dark:bg-slate-700 rounded"></div>
+            </div>`).join('');
+        }
+        if (gridEl) {
+          gridEl.innerHTML = Array.from({ length: 6 }).map(() => `
+            <div class="bg-white dark:bg-[#111827] rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-pulse">
+              <div class="aspect-video bg-slate-200 dark:bg-slate-800"></div>
+              <div class="p-4 space-y-2.5">
+                <div class="h-3 w-24 bg-slate-200 dark:bg-slate-700 rounded"></div>
+                <div class="h-5 w-full bg-slate-200 dark:bg-slate-700 rounded"></div>
+                <div class="h-4 w-4/5 bg-slate-200 dark:bg-slate-700 rounded"></div>
+              </div>
+            </div>`).join('');
+        }
+      }
+
+      function getJobType(article) {
+        if (article.jobType) return article.jobType;
+        const txt = `${article.title || ''} ${article.summary || ''} ${article.source || ''}`;
+        if (/ప్రైవేట్|IT|ఐటీ|సాఫ్ట్‌వేర్|MNC|స్టార్టప్|Private|Software|Tech/i.test(txt)) return 'private';
+        return 'public';
+      }
+
+      function getFilteredArticles() {
+        let list = State.articles;
+        if (State.activeCategory !== 'all') {
+          list = list.filter(a => a.category === State.activeCategory);
+        }
+        if (State.activeCategory === 'jobs' && State.jobFilter !== 'all') {
+          list = list.filter(a => getJobType(a) === State.jobFilter);
+        }
+        const q = State.searchQuery.trim().toLowerCase();
+        if (q) {
+          list = list.filter(a =>
+            (a.title && a.title.toLowerCase().includes(q)) ||
+            (a.summary && a.summary.toLowerCase().includes(q)) ||
+            (a.source && a.source.toLowerCase().includes(q))
+          );
+        }
+        return list;
+      }
+
+      function renderBreakingTicker(articles) {
+        const track = document.getElementById('breaking-ticker-track');
+        if (!track || !articles.length) return;
+        const top = articles.slice(0, 8);
+        const itemsHtml = top.map(a => `
+          <button type="button" onclick="App.openArticleById('${a.id}')"
+            class="inline-flex items-center gap-2 mr-8 hover:text-brand-red dark:hover:text-amber-300 transition cursor-pointer whitespace-nowrap">
+            <span class="text-brand-red font-extrabold">•</span>
+            <span>${a.title}</span>
+          </button>
+        `).join('');
+        // Duplicate for seamless infinite loop
+        track.innerHTML = itemsHtml + itemsHtml;
+      }
+
+      function renderAll() {
+        renderCategoryTabs();
+
+        const filtered = getFilteredArticles();
+        renderBreakingTicker(State.articles);
+
+        const bannerEl = document.getElementById('active-filter-banner');
+        const bannerText = document.getElementById('active-filter-text');
+        if (State.searchQuery.trim()) {
+          bannerEl.classList.remove('hidden');
+          bannerEl.classList.add('flex');
+          bannerText.textContent = `"${State.searchQuery.trim()}" కోసం ${filtered.length} వార్తలు కనుగొనబడ్డాయి`;
+        } else {
+          bannerEl.classList.add('hidden');
+          bannerEl.classList.remove('flex');
+        }
+
+        const catMeta = getCategoryMeta(State.activeCategory);
+        const jobsBar = document.getElementById('jobs-subfilter-bar');
+        if (jobsBar) {
+          if (State.activeCategory === 'jobs') {
+            jobsBar.classList.remove('hidden');
+            jobsBar.classList.add('flex');
+          } else {
+            jobsBar.classList.add('hidden');
+            jobsBar.classList.remove('flex');
+          }
+        }
+        const gridTitleEl = document.getElementById('grid-section-title');
+        const countEl = document.getElementById('article-count-label');
+        if (gridTitleEl) gridTitleEl.textContent = State.activeCategory === 'all' ? 'ప్రధాన వార్తలు' : `${catMeta.label} వార్తలు`;
+        if (countEl) countEl.textContent = `${filtered.length} వార్తలు`;
+
+        const heroEl = document.getElementById('hero-container');
+        const sidebarEl = document.getElementById('latest-sidebar-list');
+        const gridEl = document.getElementById('news-grid');
+        const emptyEl = document.getElementById('empty-state');
+
+        if (!filtered.length) {
+          heroEl.innerHTML = '';
+          gridEl.innerHTML = '';
+          emptyEl.classList.remove('hidden');
+          sidebarEl.innerHTML = '<div class="p-4 text-xs text-slate-500">ప్రస్తుతం వార్తలు లేవు</div>';
+          return;
+        }
+
+        emptyEl.classList.add('hidden');
+
+        // 1. Hero Lead Story
+        const lead = filtered[0];
+        const leadCat = getCategoryMeta(lead.category);
+        heroEl.innerHTML = `
+          <article onclick="App.openArticleById('${lead.id}')"
+            class="group bg-white dark:bg-[#111827] rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden cursor-pointer h-full flex flex-col">
+            <div class="relative aspect-video w-full overflow-hidden bg-slate-200 dark:bg-slate-800">
+              <img src="${lead.image}" alt="${lead.title}" referrerpolicy="no-referrer"
+                onerror="this.onerror=null;this.src='${FALLBACK_THUMBS[lead.category] || FALLBACK_THUMBS.all}';"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent"></div>
+              <div class="absolute top-3 left-3 flex items-center gap-2">
+                <span class="bg-brand-red text-white text-xs font-bold px-3 py-1 rounded shadow">ప్రధాన వార్త</span>
+                <span class="bg-brand-navy/90 text-white text-xs font-semibold px-2.5 py-1 rounded shadow">${leadCat.label}</span>
+              </div>
+              <span class="absolute bottom-3 right-3 bg-black/70 text-amber-300 text-xs font-semibold px-2.5 py-1 rounded">
+                🕒 ${formatRelativeTeluguTime(lead.publishedAt)}
+              </span>
+            </div>
+            <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
+              <div>
+                <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
+                  <span class="font-bold text-brand-navy dark:text-amber-300">${lead.source}</span>
+                  <span>${formatISTTime(lead.publishedAt)}</span>
+                </div>
+                <h2 class="font-headline text-xl sm:text-2xl text-slate-900 dark:text-white group-hover:text-brand-red transition-colors leading-snug">
+                  ${lead.title}
+                </h2>
+                <p class="mt-2 text-sm text-slate-600 dark:text-slate-300 line-clamp-3 leading-relaxed">
+                  ${lead.summary}
+                </p>
+              </div>
+              <div class="pt-2 flex items-center justify-between text-xs font-bold text-brand-red dark:text-amber-300">
+                <span>పూర్తి వివరాలు చదవండి →</span>
+              </div>
+            </div>
+          </article>
+        `;
+
+        // 2. Right Sidebar: TV9-Style Latest Updates Rail
+        const sidebarItems = State.articles.slice(0, 7);
+        sidebarEl.innerHTML = sidebarItems.map((item, idx) => `
+          <button type="button" onclick="App.openArticleById('${item.id}')"
+            class="w-full text-left p-3.5 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition flex items-start gap-3 cursor-pointer group">
+            <span class="w-6 h-6 rounded-full bg-brand-red/10 text-brand-red dark:bg-brand-red/20 dark:text-amber-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+              ${idx + 1}
+            </span>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 mb-0.5">
+                <span class="font-semibold text-brand-navy dark:text-blue-300">${getCategoryMeta(item.category).label}</span>
+                <span>•</span>
+                <span>${formatRelativeTeluguTime(item.publishedAt)}</span>
+              </div>
+              <p class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 group-hover:text-brand-red line-clamp-2 leading-snug">
+                ${item.title}
+              </p>
+            </div>
+          </button>
+        `).join('');
+
+        // 3. Responsive 3-Column Card Grid (remaining stories)
+        const rest = filtered.slice(1);
+        gridEl.innerHTML = rest.map(item => {
+          const cMeta = getCategoryMeta(item.category);
+          return `
+            <article onclick="App.openArticleById('${item.id}')"
+              class="group bg-white dark:bg-[#111827] rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 overflow-hidden cursor-pointer flex flex-col">
+              <div class="relative aspect-video w-full overflow-hidden bg-slate-200 dark:bg-slate-800">
+                <img src="${item.image}" alt="${item.title}" loading="lazy" referrerpolicy="no-referrer"
+                  onerror="this.onerror=null;this.src='${FALLBACK_THUMBS[item.category] || FALLBACK_THUMBS.all}';"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                <span class="absolute top-2.5 left-2.5 bg-brand-navy/90 text-white text-[11px] font-bold px-2.5 py-0.5 rounded shadow">
+                  ${cMeta.label}
+                </span>
+              </div>
+              <div class="p-4 flex-1 flex flex-col justify-between space-y-2.5">
+                <div>
+                  <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 mb-1.5">
+                    <span class="font-bold text-brand-red dark:text-amber-300 truncate max-w-[55%]">${item.source}</span>
+                    <span>${formatRelativeTeluguTime(item.publishedAt)}</span>
+                  </div>
+                  <h3 class="font-headline text-base sm:text-lg text-slate-900 dark:text-white group-hover:text-brand-red transition-colors line-clamp-2 leading-snug">
+                    ${item.title}
+                  </h3>
+                  <p class="mt-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
+                    ${item.summary}
+                  </p>
+                </div>
+                <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                  <span>${formatISTTime(item.publishedAt)}</span>
+                  <span class="font-bold text-brand-navy dark:text-blue-300 group-hover:text-brand-red">చదవండి →</span>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      /* ---------- 8. DATA ORCHESTRATOR ---------- */
+      async function loadFeeds(manual = false) {
+        const refreshIcon = document.getElementById('refresh-icon');
+        if (refreshIcon) refreshIcon.classList.add('animate-spin');
+        if (manual || !State.articles.length) {
+          State.isLoading = true;
+          renderSkeletons();
+        }
+
+        const provider = localStorage.getItem(STORAGE_KEYS.provider) || 'rss';
+        const newsdataKey = localStorage.getItem(STORAGE_KEYS.newsdataKey) || '';
+        const gnewsKey = localStorage.getItem(STORAGE_KEYS.gnewsKey) || '';
+
+        let fetched = [];
+        let liveSuccess = false;
+        let backendUsed = false;
+
+        // 0. Try FastAPI + SQLite local backend first (if running)
+        if (provider === 'rss' && window.location.protocol.startsWith('http')) {
+          try {
+            if (manual) {
+              await fetch('/api/refresh', { method: 'POST' }).catch(() => {});
+            }
+            const apiRes = await fetchWithTimeout('/api/news?limit=150', 4500);
+            if (apiRes && apiRes.status === 'ok' && Array.isArray(apiRes.articles) && apiRes.articles.length > 0) {
+              const rawList = apiRes.articles.map(a => ({
+                ...a,
+                image: safeImageUrl(a.image, a.category)
+              }));
+              fetched = await translateArticlesToTelugu(rawList);
+              liveSuccess = true;
+              backendUsed = true;
+            }
+          } catch {}
+        }
+
+        try {
+          if (!backendUsed) {
+          if (provider === 'newsdata' && newsdataKey) {
+            const catsToFetch = CATEGORIES.filter(c => c.id !== 'all').slice(0, 3);
+            const results = await Promise.allSettled(catsToFetch.map(c => fetchNewsDataIO(newsdataKey, c)));
+            fetched = results.flatMap(r => r.status === 'fulfilled' ? r.value : []);
+          } else if (provider === 'gnews' && gnewsKey) {
+            const catsToFetch = CATEGORIES.filter(c => c.id !== 'all').slice(0, 3);
+            const results = await Promise.allSettled(catsToFetch.map(c => fetchGNewsIO(gnewsKey, c)));
+            fetched = results.flatMap(r => r.status === 'fulfilled' ? r.value : []);
+          } else {
+            // Default Zero-Cost Telugu News RSS (preload core categories in batches of 2)
+            const catsToFetch = CATEGORIES.filter(c => c.id !== 'all' && c.preload);
+            const results = [];
+            for (let i = 0; i < catsToFetch.length; i += 2) {
+              const batch = catsToFetch.slice(i, i + 2);
+              const batchRes = await Promise.allSettled(batch.map(c => fetchCategoryRSS(c)));
+              results.push(...batchRes);
+              if (i + 2 < catsToFetch.length) {
+                await new Promise(r => setTimeout(r, 250));
+              }
+            }
+            fetched = results.flatMap(r => r.status === 'fulfilled' ? r.value : []);
+          }
+          }
+
+          if (fetched.length > 0) {
+            liveSuccess = true;
+            // Sort newest first & deduplicate by title
+            const seen = new Set();
+            fetched = fetched
+              .sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt))
+              .filter(item => {
+                const key = item.title.slice(0, 45);
+                if (seen.has(key)) return false;
+                seen.add(key);
+                return true;
+              });
+          }
+        } catch (err) {
+          console.warn('Live feed fallback triggered:', err);
+        }
+
+        if (!liveSuccess) {
+          fetched = getFallbackArticles();
+        } else {
+          // Ensure every category has at least fallback stories if a specific RSS feed was rate-limited
+          const fallbackPool = getFallbackArticles();
+          const presentCats = new Set(fetched.map(a => a.category));
+          for (const cat of CATEGORIES) {
+            if (cat.id !== 'all' && !presentCats.has(cat.id)) {
+              fetched.push(...fallbackPool.filter(f => f.category === cat.id));
+            }
+          }
+        }
+
+        State.articles = fetched;
+        State.isLiveFeed = liveSuccess;
+        State.isLoading = false;
+        State.lastUpdated = new Date().toISOString();
+
+        const lastEl = document.getElementById('last-updated-ist');
+        if (lastEl) lastEl.textContent = formatISTTime(State.lastUpdated);
+
+        const pill = document.getElementById('feed-status-pill');
+        if (pill) {
+          if (liveSuccess) {
+            pill.className = 'hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+            pill.textContent = '● లైవ్ ఫీడ్';
+          } else {
+            pill.className = 'hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-amber-500/20 text-amber-300 border border-amber-400/30';
+            pill.textContent = '● బ్యాకప్ ఫీడ్';
+          }
+        }
+
+        if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+        renderAll();
+
+        // Trigger Breaking News notification if enabled & new lead story
+        if (liveSuccess && State.articles.length && 'Notification' in window && Notification.permission === 'granted') {
+          const topTitle = State.articles[0].title;
+          if (localStorage.getItem('tvv_last_notified') !== topTitle) {
+            localStorage.setItem('tvv_last_notified', topTitle);
+            try {
+              new Notification('🔴 బ్రేకింగ్ న్యూస్ — తెలుగు వార్తా వేదిక', { body: topTitle });
+            } catch {}
+          }
+        }
+
+        // Background-load remaining categories sequentially only when not served from FastAPI SQLite cache
+        if (!backendUsed && provider === 'rss') {
+          const remainingCats = CATEGORIES.filter(c => c.id !== 'all' && !c.preload);
+          (async () => {
+            for (const cat of remainingCats) {
+              try {
+                await new Promise(r => setTimeout(r, 350));
+                const items = await fetchCategoryRSS(cat);
+                if (items && items.length) {
+                  State.articles = [
+                    ...State.articles.filter(a => a.category !== cat.id || !String(a.id).startsWith('fb-')),
+                    ...items
+                  ];
+                  renderAll();
+                }
+              } catch {}
+            }
+          })();
+        }
+      }
+
+      /* ---------- 8B. WEATHER WIDGET ---------- */
+      async function loadWeatherWidget() {
+        const cities = [
+          { name: 'హైదరాబాద్', lat: 17.385, lon: 78.4867, fallback: '22°C' },
+          { name: 'అమరావతి', lat: 16.573, lon: 80.3575, fallback: '24°C' },
+          { name: 'విశాఖపట్నం', lat: 17.6868, lon: 83.2185, fallback: '25°C' },
+          { name: 'తిరుపతి', lat: 13.6288, lon: 79.4192, fallback: '23°C' }
+        ];
+        const grid = document.getElementById('weather-grid');
+        if (!grid) return;
+
+        const cards = await Promise.all(cities.map(async c => {
+          let temp = c.fallback;
+          try {
+            const data = await fetchWithTimeout(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current_weather=true`, 4000);
+            if (data && data.current_weather && typeof data.current_weather.temperature === 'number') {
+              temp = `${Math.round(data.current_weather.temperature)}°C`;
+            }
+          } catch {}
+          return `
+            <div class="bg-slate-50 dark:bg-slate-800/70 rounded-lg p-3 border border-slate-200 dark:border-slate-700 flex items-center justify-between">
+              <div>
+                <div class="font-bold text-slate-800 dark:text-white text-xs sm:text-sm">${c.name}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">ప్రస్తుత ఉష్ణోగ్రత</div>
+              </div>
+              <div class="font-headline text-lg sm:text-xl text-brand-red dark:text-amber-300">${temp}</div>
+            </div>`;
+        }));
+        grid.innerHTML = cards.join('');
+      }
+
+      async function loadMarketsWidget() {
+        const el = document.getElementById('markets-grid');
+        if (!el) return;
+        let data = {
+          cities: [
+            { city: 'హైదరాబాద్', gold_22k: '₹71,450', gold_24k: '₹77,940', silver_1kg: '₹94,500' },
+            { city: 'విజయవాడ', gold_22k: '₹71,450', gold_24k: '₹77,940', silver_1kg: '₹95,200' }
+          ],
+          sensex: '81,765 (+0.42%)',
+          nifty: '24,712 (+0.38%)'
+        };
+        try {
+          const res = await fetchWithTimeout('/api/markets', 3000);
+          if (res && Array.isArray(res.cities)) data = res;
+        } catch {}
+
+        el.innerHTML = data.cities.map(c => `
+          <div class="bg-slate-50 dark:bg-slate-800/70 rounded-lg p-2.5 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-slate-800 dark:text-white">${c.city}</span>
+            <div class="flex flex-wrap items-center gap-2 text-[11px]">
+              <span class="bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-amber-300 px-2 py-0.5 rounded font-bold">22K: ${c.gold_22k}</span>
+              <span class="bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-amber-300 px-2 py-0.5 rounded font-bold">24K: ${c.gold_24k}</span>
+              <span class="bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 px-2 py-0.5 rounded font-bold">వెండి: ${c.silver_1kg}</span>
+            </div>
+          </div>
+        `).join('') + `
+          <div class="flex items-center justify-between pt-1 text-[11px] text-slate-600 dark:text-slate-300 font-semibold">
+            <span>📈 సెన్సెక్స్: <strong class="text-emerald-600 dark:text-emerald-400">${data.sensex}</strong></span>
+            <span>నిఫ్టీ: <strong class="text-emerald-600 dark:text-emerald-400">${data.nifty}</strong></span>
+          </div>`;
+      }
+
+      /* ---------- 8C. TRENDING READER POLLS ---------- */
+      const POLLS = [
+        {
+          id: 'poll-ai-2026',
+          question: 'భారత్‌లో తెలుగు సహా ప్రాంతీయ భాషల్లో AI టూల్స్ రాకతో ఉద్యోగ, విద్యా అవకాశాలు ఎలా మారుతున్నాయి?',
+          options: [
+            { id: 'a', label: 'కొత్త అవకాశాలు భారీగా పెరుగుతున్నాయి', votes: 542 },
+            { id: 'b', label: 'నైపుణ్యాలు పెంచుకుంటేనే లాభం', votes: 418 },
+            { id: 'c', label: 'సాంప్రదాయ ఉద్యోగాలపై ప్రభావం పడుతుంది', votes: 195 }
+          ]
+        },
+        {
+          id: 'poll-infra-2026',
+          question: 'తెలుగు రాష్ట్రాల్లో ప్రస్తుతం ఏ రంగానికి ప్రభుత్వం అత్యధిక ప్రాధాన్యత ఇవ్వాలి?',
+          options: [
+            { id: 'a', label: 'ఐటీ, పరిశ్రమలు & యువతకు ఉద్యోగాలు', votes: 610 },
+            { id: 'b', label: 'సాగునీరు & రైతు సంక్షేమం', votes: 485 },
+            { id: 'c', label: 'మెట్రో, రహదారులు & మౌలిక సదుపాయాలు', votes: 312 }
+          ]
+        },
+        {
+          id: 'poll-cinema-2026',
+          question: 'ప్రస్తుత ట్రెండ్‌లో తెలుగు సినిమాలను మీరు ఎక్కువగా ఎక్కడ చూడటానికి ఇష్టపడుతున్నారు?',
+          options: [
+            { id: 'a', label: 'థియేటర్లలో బిగ్ స్క్రీన్ అనుభవం', votes: 720 },
+            { id: 'b', label: 'ఓటీటీ ప్లాట్‌ఫామ్‌లలో ఇంట్లోనే', votes: 390 },
+            { id: 'c', label: 'సినిమా టాక్‌ను బట్టి నిర్ణయిస్తాను', votes: 265 }
+          ]
+        }
+      ];
+
+      let currentPollIndex = 0;
+
+      function getPollVotesState() {
+        try {
+          return JSON.parse(localStorage.getItem('tvv_poll_votes') || '{}');
+        } catch {
+          return {};
+        }
+      }
+
+      function renderPoll() {
+        const poll = POLLS[currentPollIndex];
+        const votesState = getPollVotesState();
+        const userChoice = votesState[poll.id];
+
+        document.getElementById('poll-counter').textContent = `${currentPollIndex + 1} / ${POLLS.length}`;
+        document.getElementById('poll-question').textContent = poll.question;
+
+        const counts = poll.options.map(o => o.votes + (userChoice === o.id ? 1 : 0));
+        const total = counts.reduce((a, b) => a + b, 0);
+
+        document.getElementById('poll-total-votes').textContent = `మొత్తం ఓట్లు: ${total.toLocaleString('en-IN')}`;
+        document.getElementById('poll-status-msg').textContent = userChoice ? 'మీ ఓటు నమోదైంది ✓' : 'మీ అభిప్రాయాన్ని ఎంచుకోండి';
+
+        const container = document.getElementById('poll-options');
+        container.innerHTML = poll.options.map((opt, idx) => {
+          const pct = total ? Math.round((counts[idx] / total) * 100) : 0;
+          const isSelected = userChoice === opt.id;
+          return `
+            <button type="button" onclick="App.votePoll('${poll.id}', '${opt.id}')"
+              class="relative w-full text-left rounded-lg border ${
+                isSelected
+                  ? 'border-brand-red bg-red-50/60 dark:bg-red-950/20'
+                  : 'border-slate-200 dark:border-slate-700 hover:border-brand-navy dark:hover:border-slate-500'
+              } overflow-hidden p-2.5 transition cursor-pointer">
+              ${userChoice ? `<div class="absolute inset-y-0 left-0 ${isSelected ? 'bg-brand-red/20' : 'bg-slate-200/70 dark:bg-slate-700/50'} transition-all duration-500" style="width:${pct}%"></div>` : ''}
+              <div class="relative flex items-center justify-between gap-2 text-xs sm:text-sm font-semibold">
+                <span class="text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                  <span class="w-4 h-4 rounded-full border ${isSelected ? 'border-brand-red bg-brand-red text-white' : 'border-slate-400'} flex items-center justify-center text-[10px]">
+                    ${isSelected ? '✓' : ''}
+                  </span>
+                  <span>${opt.label}</span>
+                </span>
+                ${userChoice ? `<span class="font-bold ${isSelected ? 'text-brand-red dark:text-amber-300' : 'text-slate-600 dark:text-slate-300'}">${pct}%</span>` : ''}
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      /* ---------- 9. PUBLIC APP CONTROLLER ---------- */
+      window.App = {
+        async selectCategory(catId) {
+          State.activeCategory = catId;
+          if (catId !== 'jobs') State.jobFilter = 'all';
+          if (catId !== 'all') {
+            const hasLiveForCat = State.articles.some(a => a.category === catId && !String(a.id).startsWith('fb-'));
+            if (!hasLiveForCat) {
+              renderCategoryTabs();
+              renderSkeletons();
+              const cat = getCategoryMeta(catId);
+              try {
+                const liveItems = await fetchCategoryRSS(cat);
+                if (liveItems.length) {
+                  State.articles = [
+                    ...liveItems,
+                    ...State.articles.filter(a => a.category !== catId)
+                  ];
+                }
+              } catch {}
+            }
+          }
+          renderAll();
+        },
+
+        setJobFilter(jf) {
+          State.jobFilter = jf;
+          document.querySelectorAll('.job-filter-btn').forEach(btn => {
+            const active = btn.getAttribute('data-jf') === jf;
+            btn.className = active
+              ? 'job-filter-btn bg-brand-red text-white px-3 py-1 rounded-lg text-xs font-bold cursor-pointer'
+              : 'job-filter-btn bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 px-3 py-1 rounded-lg text-xs font-bold cursor-pointer';
+          });
+          renderAll();
+        },
+
+        quickSearch(term) {
+          State.activeCategory = 'all';
+          State.searchQuery = term;
+          const input = document.getElementById('search-input');
+          if (input) input.value = term;
+          renderAll();
+        },
+
+        votePoll(pollId, optionId) {
+          const votesState = getPollVotesState();
+          votesState[pollId] = optionId;
+          localStorage.setItem('tvv_poll_votes', JSON.stringify(votesState));
+          renderPoll();
+        },
+
+        cyclePoll(delta) {
+          currentPollIndex = (currentPollIndex + delta + POLLS.length) % POLLS.length;
+          renderPoll();
+        },
+
+        clearFilters() {
+          State.activeCategory = 'all';
+          State.searchQuery = '';
+          const input = document.getElementById('search-input');
+          if (input) input.value = '';
+          renderAll();
+        },
+
+        refreshAll(manual = false) {
+          loadFeeds(manual);
+        },
+
+        toggleTheme() {
+          const html = document.documentElement;
+          const isDark = html.classList.toggle('dark');
+          localStorage.setItem(STORAGE_KEYS.theme, isDark ? 'dark' : 'light');
+          document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
+          document.getElementById('theme-label').textContent = isDark ? 'లైట్ మోడ్' : 'డార్క్ మోడ్';
+        },
+
+        openArticleById(id) {
+          const article = State.articles.find(a => a.id === id);
+          if (!article) return;
+          State.selectedArticle = article;
+
+          const modal = document.getElementById('article-modal');
+          const img = document.getElementById('modal-image');
+          img.src = article.image;
+          img.onerror = () => { img.src = FALLBACK_THUMBS[article.category] || FALLBACK_THUMBS.all; };
+
+          document.getElementById('modal-category-badge').textContent = getCategoryMeta(article.category).label;
+          document.getElementById('modal-source').textContent = article.source;
+          document.getElementById('modal-time').textContent = `${formatRelativeTeluguTime(article.publishedAt)} (${formatISTTime(article.publishedAt)})`;
+          document.getElementById('modal-headline').textContent = article.title;
+          document.getElementById('modal-summary').textContent = article.summary;
+          document.getElementById('modal-external-link').href = article.url || '#';
+          document.getElementById('modal-ai-summary-box').classList.add('hidden');
+          document.getElementById('modal-ai-bullets').innerHTML = '';
+
+          const shareText = encodeURIComponent(`${article.title} — తెలుగు వార్తా వేదిక`);
+          const shareUrl = encodeURIComponent(article.url || window.location.href);
+          document.getElementById('modal-share-whatsapp').href = `https://wa.me/?text=${shareText}%20${shareUrl}`;
+          document.getElementById('modal-share-x').href = `https://twitter.com/intent/tweet?text=${shareText}&url=${shareUrl}`;
+
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        },
+
+        closeArticleModal() {
+          const modal = document.getElementById('article-modal');
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        },
+
+        openApiModal() {
+          const modal = document.getElementById('api-modal');
+          document.getElementById('api-provider-select').value = localStorage.getItem(STORAGE_KEYS.provider) || 'rss';
+          document.getElementById('newsdata-key-input').value = localStorage.getItem(STORAGE_KEYS.newsdataKey) || '';
+          document.getElementById('gnews-key-input').value = localStorage.getItem(STORAGE_KEYS.gnewsKey) || '';
+          document.getElementById('api-status-message').textContent = '';
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        },
+
+        closeApiModal() {
+          const modal = document.getElementById('api-modal');
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        },
+
+        openLiveTvModal() {
+          const modal = document.getElementById('livetv-modal');
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+          this.switchLiveChannel('ntv');
+        },
+
+        closeLiveTvModal() {
+          const modal = document.getElementById('livetv-modal');
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          const iframe = document.getElementById('livetv-iframe');
+          if (iframe) iframe.src = '';
+        },
+
+        async switchLiveChannel(ch) {
+          const channels = {
+            ntv: { channelId: 'UCumtEWR242f6S8C-P3rX5qA', link: 'https://www.youtube.com/@NTVTelugu/live', label: 'NTV తెలుగు' },
+            v6: { channelId: 'UCDCMjD1XIAsCZsYHNMGVcog', link: 'https://www.youtube.com/@V6NewsTelugu/live', label: 'V6 న్యూస్' },
+            abn: { channelId: 'UC_2irx_BQR7RsBKmUV9fePQ', link: 'https://www.youtube.com/@abntelugutv/live', label: 'ABN ఆంధ్రజ్యోతి' },
+            tentv: { channelId: 'UC57bWcbTz08g5aZp2o0XG5w', link: 'https://www.youtube.com/@10TVNewsTelugu/live', label: '10TV న్యూస్' },
+            tv5: { channelId: 'UCt5c8Bw894L_2JqH8q29Q8A', link: 'https://www.youtube.com/@tv5news/live', label: 'TV5 న్యూస్' },
+            sakshi: { channelId: 'UCZ9m4KOh8Ei60428xeGYDCQ', link: 'https://www.youtube.com/@SakshiTV/live', label: 'సాక్షి టీవీ' },
+            hmtv: { channelId: 'UCNZOrs1QBt8cJnv9ud96qRA', link: 'https://www.youtube.com/@hmtvlive/live', label: 'HMTV లైవ్' }
+          };
+          const selected = channels[ch] || channels.ntv;
+          document.getElementById('livetv-yt-link').href = selected.link;
+          document.getElementById('livetv-now-playing').textContent = `${selected.label} — లోడ్ అవుతోంది...`;
+          document.getElementById('livetv-playlist-strip').innerHTML = '';
+
+          document.querySelectorAll('.live-ch-btn').forEach(btn => {
+            const active = btn.getAttribute('data-ch') === ch;
+            btn.className = active
+              ? 'live-ch-btn bg-brand-red text-white px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer'
+              : 'live-ch-btn bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer';
+          });
+
+          try {
+            const feedUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${selected.channelId}`;
+            const data = await fetchWithTimeout(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}`, 6500);
+            if (data.status === 'ok' && Array.isArray(data.items) && data.items.length > 0) {
+              const videos = data.items.slice(0, 6).map(it => {
+                const m = (it.link || '').match(/[?&]v=([a-zA-Z0-9_-]{11})/);
+                return { title: it.title || selected.label, videoId: m ? m[1] : null };
+              }).filter(v => v.videoId);
+
+              if (videos.length > 0) {
+                const liveFirst = videos.find(v => /live|లైవ్/i.test(v.title)) || videos[0];
+                this.playLiveVideoId(liveFirst.videoId, liveFirst.title);
+                document.getElementById('livetv-playlist-strip').innerHTML = videos.slice(0, 4).map(v => `
+                  <button type="button" onclick="App.playLiveVideoId('${v.videoId}', ${JSON.stringify(v.title).replace(/"/g, '&quot;')})"
+                    class="text-left p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 truncate cursor-pointer transition">
+                    ▶ ${v.title}
+                  </button>
+                `).join('');
+                return;
+              }
+            }
+          } catch {}
+
+          // Fallback to channel uploads playlist embed
+          const listId = 'UU' + selected.channelId.slice(2);
+          document.getElementById('livetv-iframe').src = `https://www.youtube.com/embed/videoseries?list=${listId}`;
+          document.getElementById('livetv-now-playing').textContent = `${selected.label} — తాజా వీడియోలు`;
+        },
+
+        playLiveVideoId(videoId, title) {
+          document.getElementById('livetv-iframe').src = `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1`;
+          document.getElementById('livetv-now-playing').textContent = title || 'లైవ్ టీవీ';
+        },
+
+        saveApiSettings(e) {
+          e.preventDefault();
+          const provider = document.getElementById('api-provider-select').value;
+          const ndKey = document.getElementById('newsdata-key-input').value.trim();
+          const gnKey = document.getElementById('gnews-key-input').value.trim();
+
+          localStorage.setItem(STORAGE_KEYS.provider, provider);
+          localStorage.setItem(STORAGE_KEYS.newsdataKey, ndKey);
+          localStorage.setItem(STORAGE_KEYS.gnewsKey, gnKey);
+
+          document.getElementById('api-status-message').textContent = 'సెట్టింగ్స్ సేవ్ చేయబడ్డాయి. వార్తలు రీలోడ్ అవుతున్నాయి...';
+          setTimeout(() => {
+            this.closeApiModal();
+            loadFeeds(true);
+          }, 500);
+        },
+
+        resetApiSettings() {
+          localStorage.removeItem(STORAGE_KEYS.provider);
+          localStorage.removeItem(STORAGE_KEYS.newsdataKey);
+          localStorage.removeItem(STORAGE_KEYS.gnewsKey);
+          document.getElementById('api-provider-select').value = 'rss';
+          document.getElementById('newsdata-key-input').value = '';
+          document.getElementById('gnews-key-input').value = '';
+          document.getElementById('api-status-message').textContent = 'డిఫాల్ట్ Google News RSS కు రీసెట్ చేయబడింది.';
+        },
+
+        /* Natural Telugu Voice via Edge-TTS (/api/tts) with browser fallback */
+        _audioPlayer: null,
+
+        async speakText(text, onEnd) {
+          this.stopSpeechOnly();
+          const voiceEl = document.getElementById('tts-voice-select');
+          const voice = voiceEl ? voiceEl.value : 'shruti';
+
+          if (window.location.protocol.startsWith('http')) {
+            try {
+              const audioUrl = `/api/tts?text=${encodeURIComponent(text.slice(0, 800))}&voice=${encodeURIComponent(voice)}`;
+              const audio = new Audio(audioUrl);
+              this._audioPlayer = audio;
+              if (onEnd) audio.onended = onEnd;
+              await audio.play();
+              return;
+            } catch {}
+          }
+
+          if (!('speechSynthesis' in window)) {
+            alert('మీ బ్రౌజర్‌లో వాయిస్ రీడింగ్ (Speech Synthesis) సదుపాయం అందుబాటులో లేదు.');
+            return;
+          }
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'te-IN';
+          utter.rate = 0.95;
+          if (onEnd) utter.onend = onEnd;
+          window.speechSynthesis.speak(utter);
+        },
+
+        stopSpeechOnly() {
+          if (this._audioPlayer) {
+            this._audioPlayer.pause();
+            this._audioPlayer = null;
+          }
+          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        },
+
+        async summarizeModalArticle() {
+          if (!State.selectedArticle) return;
+          const box = document.getElementById('modal-ai-summary-box');
+          const list = document.getElementById('modal-ai-bullets');
+          const eng = document.getElementById('modal-ai-engine');
+          box.classList.remove('hidden');
+          list.innerHTML = '<li>AI సారాంశం తయారవుతోంది...</li>';
+          eng.textContent = '';
+
+          try {
+            const res = await fetch('/api/summarize', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                title: State.selectedArticle.title,
+                summary: State.selectedArticle.summary
+              })
+            });
+            if (res.ok) {
+              const data = await res.json();
+              eng.textContent = data.engine || 'AI';
+              list.innerHTML = (data.bullets || []).map(b => `<li>${b}</li>`).join('');
+              return;
+            }
+          } catch {}
+
+          // Client-side fallback 3-bullet summary
+          list.innerHTML = [
+            State.selectedArticle.title,
+            State.selectedArticle.summary.slice(0, 130) + '...',
+            `మూలం: ${State.selectedArticle.source}`
+          ].map(b => `<li>${b}</li>`).join('');
+          eng.textContent = 'quick-summary';
+        },
+
+        _deferredPrompt: null,
+
+        async installPWA() {
+          if (this._deferredPrompt) {
+            this._deferredPrompt.prompt();
+            await this._deferredPrompt.userChoice;
+            this._deferredPrompt = null;
+            document.getElementById('pwa-install-btn').classList.add('hidden');
+          }
+        },
+
+        async enableNotifications() {
+          if (!('Notification' in window)) {
+            alert('ఈ బ్రౌజర్‌లో నోటిఫికేషన్లు అందుబాటులో లేవు.');
+            return;
+          }
+          const perm = await Notification.requestPermission();
+          const lbl = document.getElementById('notify-label');
+          if (perm === 'granted') {
+            if (lbl) lbl.textContent = 'అలర్ట్స్ ఆన్ ✓';
+            new Notification('తెలుగు వార్తా వేదిక', { body: 'బ్రేకింగ్ న్యూస్ అలర్ట్స్ ప్రారంభించబడ్డాయి!' });
+          } else {
+            if (lbl) lbl.textContent = 'నిలిపివేయబడింది';
+          }
+        },
+
+        speakModalArticle() {
+          if (!State.selectedArticle) return;
+          this.speakText(`${State.selectedArticle.title}. ${State.selectedArticle.summary}`);
+        },
+
+        toggleAudioBulletin() {
+          if (State.ttsPlaying) {
+            this.stopAudioBulletin();
+            return;
+          }
+          const list = getFilteredArticles();
+          if (!list.length) return;
+          State.ttsPlaying = true;
+          this.playBulletinIndex(State.ttsIndex % list.length);
+        },
+
+        playBulletinIndex(idx) {
+          const list = getFilteredArticles();
+          if (!list.length || !State.ttsPlaying) return;
+          State.ttsIndex = idx % list.length;
+          const item = list[State.ttsIndex];
+          document.getElementById('tts-current-title').textContent = item.title;
+          document.getElementById('tts-status-badge').textContent = `వార్త ${State.ttsIndex + 1} / ${list.length} చదువుతోంది...`;
+          document.getElementById('studio-tts-play-btn').innerHTML = '<span>⏸</span> <span>ఆపండి</span>';
+          this.speakText(`${item.title}. ${item.summary}`, () => {
+            if (State.ttsPlaying) {
+              this.playBulletinIndex(State.ttsIndex + 1);
+            }
+          });
+        },
+
+        nextAudioHeadline() {
+          const list = getFilteredArticles();
+          if (!list.length) return;
+          State.ttsPlaying = true;
+          this.playBulletinIndex(State.ttsIndex + 1);
+        },
+
+        stopAudioBulletin() {
+          State.ttsPlaying = false;
+          this.stopSpeechOnly();
+          document.getElementById('tts-status-badge').textContent = 'నిలిపివేయబడింది';
+          document.getElementById('studio-tts-play-btn').innerHTML = '<span>▶</span> <span>ప్రారంభించండి</span>';
+        }
+      };
+
+      /* ---------- 10. INITIALIZATION ---------- */
+      function init() {
+        // Restore theme
+        const savedTheme = localStorage.getItem(STORAGE_KEYS.theme);
+        if (savedTheme === 'dark') {
+          document.documentElement.classList.add('dark');
+          document.getElementById('theme-icon').textContent = '☀️';
+          document.getElementById('theme-label').textContent = 'లైట్ మోడ్';
+        }
+
+        // Set footer year
+        document.getElementById('footer-year').textContent = new Date().getFullYear();
+
+        // Live search listener
+        const searchInput = document.getElementById('search-input');
+        if (searchInput) {
+          searchInput.addEventListener('input', e => {
+            State.searchQuery = e.target.value;
+            renderAll();
+          });
+        }
+
+        // Close modals on backdrop click or Escape
+        document.getElementById('article-modal').addEventListener('click', e => {
+          if (e.target.id === 'article-modal') App.closeArticleModal();
+        });
+        document.getElementById('api-modal').addEventListener('click', e => {
+          if (e.target.id === 'api-modal') App.closeApiModal();
+        });
+        document.getElementById('livetv-modal').addEventListener('click', e => {
+          if (e.target.id === 'livetv-modal') App.closeLiveTvModal();
+        });
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape') {
+            App.closeArticleModal();
+            App.closeApiModal();
+            App.closeLiveTvModal();
+          }
+        });
+
+        // Start IST Clock
+        updateISTClock();
+        setInterval(updateISTClock, 1000);
+
+        // Register PWA Service Worker & Install Prompt
+        if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+          navigator.serviceWorker.register('/sw.js').catch(() => {});
+        }
+        window.addEventListener('beforeinstallprompt', e => {
+          e.preventDefault();
+          App._deferredPrompt = e;
+          const btn = document.getElementById('pwa-install-btn');
+          if (btn) {
+            btn.classList.remove('hidden');
+            btn.classList.add('inline-flex');
+          }
+        });
+
+        // Load feeds, poll, markets & weather immediately & auto-refresh every 15 minutes
+        renderPoll();
+        loadFeeds(false);
+        loadWeatherWidget();
+        loadMarketsWidget();
+        setInterval(() => loadFeeds(false), 15 * 60 * 1000);
+      }
+
+      document.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>

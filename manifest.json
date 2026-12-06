@@ -1,0 +1,18 @@
+{
+  "name": "తెలుగు వార్తా వేదిక — Telugu Vaartha Vedika",
+  "short_name": "తెలుగు వార్త",
+  "description": "లైవ్ తెలుగు వార్తలు, ఆడియో బులెటిన్, AI సారాంశం మరియు డిజిటల్ E-Paper.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#071D49",
+  "theme_color": "#0B2B6B",
+  "lang": "te",
+  "icons": [
+    {
+      "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='36' fill='%230B2B6B'/><rect x='14' y='14' width='164' height='164' rx='28' fill='none' stroke='%23D91E18' stroke-width='8'/><text x='96' y='112' text-anchor='middle' fill='%23FFFFFF' font-family='sans-serif' font-size='56' font-weight='bold'>TVV</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

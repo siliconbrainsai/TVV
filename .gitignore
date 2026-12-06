@@ -1,0 +1,13 @@
+# Python & Backend Cache
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+backend/news.db
+backend/tts_cache/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
