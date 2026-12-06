@@ -3,6 +3,7 @@ import hashlib
 import html
 import os
 import re
+import shutil
 import sqlite3
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
@@ -19,8 +20,15 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from pydantic import BaseModel
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DB_PATH = Path(__file__).resolve().parent / "news.db"
-TTS_CACHE_DIR = Path(__file__).resolve().parent / "tts_cache"
+_BUNDLE_DB_PATH = Path(__file__).resolve().parent / "news.db"
+if os.environ.get("VERCEL"):
+    DB_PATH = Path("/tmp/news.db")
+    if _BUNDLE_DB_PATH.exists() and not DB_PATH.exists():
+        shutil.copy2(_BUNDLE_DB_PATH, DB_PATH)
+    TTS_CACHE_DIR = Path("/tmp/tts_cache")
+else:
+    DB_PATH = _BUNDLE_DB_PATH
+    TTS_CACHE_DIR = Path(__file__).resolve().parent / "tts_cache"
 TTS_CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
 CATEGORY_FEEDS = [
