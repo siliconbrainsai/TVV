@@ -239,9 +239,12 @@ async def background_refresher():
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
-    task = asyncio.create_task(background_refresher())
+    task = None
+    if not os.environ.get("VERCEL"):
+        task = asyncio.create_task(background_refresher())
     yield
-    task.cancel()
+    if task:
+        task.cancel()
 
 
 app = FastAPI(title="Telugu Vaartha Vedika API", lifespan=lifespan)
@@ -265,8 +268,17 @@ async def health():
     return {"status": "ok", "articles_cached": count, "server_time_utc": datetime.now(timezone.utc).isoformat()}
 
 
+async def ensure_seeded():
+    init_db()
+    with sqlite3.connect(DB_PATH) as conn:
+        count = conn.execute("SELECT COUNT(*) FROM articles").fetchone()[0]
+    if count == 0:
+        await refresh_feeds_once()
+
+
 @app.get("/api/news")
 async def get_news(category: str = "all", q: str = "", limit: int = 120):
+    await ensure_seeded()
     with sqlite3.connect(DB_PATH) as conn:
         conn.row_factory = sqlite3.Row
         sql = "SELECT id, category, title, summary, source, published_at AS publishedAt, url, image FROM articles"
@@ -369,6 +381,7 @@ async def get_markets():
 
 @app.get("/api/epaper", response_class=HTMLResponse)
 async def get_epaper():
+    await ensure_seeded()
     with sqlite3.connect(DB_PATH) as conn:
         conn.row_factory = sqlite3.Row
         rows = [
