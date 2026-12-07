@@ -20,6 +20,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from pydantic import BaseModel
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+PUBLIC_DIR = BASE_DIR / "public"
 _BUNDLE_DB_PATH = Path(__file__).resolve().parent / "news.db"
 if os.environ.get("VERCEL"):
     DB_PATH = Path("/tmp/news.db")
@@ -431,14 +432,14 @@ async def get_epaper():
 
 @app.get("/manifest.json")
 async def serve_manifest():
-    return FileResponse(BASE_DIR / "manifest.json", media_type="application/manifest+json")
+    return FileResponse(PUBLIC_DIR / "manifest.json", media_type="application/manifest+json")
 
 
 @app.get("/sw.js")
 async def serve_sw():
-    return FileResponse(BASE_DIR / "sw.js", media_type="application/javascript")
+    return FileResponse(PUBLIC_DIR / "sw.js", media_type="application/javascript")
 
 
 @app.get("/")
 async def serve_index():
-    return FileResponse(BASE_DIR / "index.html", media_type="text/html; charset=utf-8")
+    return FileResponse(PUBLIC_DIR / "index.html", media_type="text/html; charset=utf-8")
