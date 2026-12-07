@@ -221,7 +221,8 @@ async def refresh_feeds_once():
                     summary=excluded.summary,
                     source=excluded.source,
                     image=CASE WHEN excluded.image != '' THEN excluded.image ELSE articles.image END,
-                    published_at=excluded.published_at
+                    published_at=excluded.published_at,
+                    created_at=excluded.created_at
                 """,
                 collected,
             )
@@ -269,12 +270,32 @@ async def health():
     return {"status": "ok", "articles_cached": count, "server_time_utc": datetime.now(timezone.utc).isoformat()}
 
 
+CACHE_MAX_AGE_SECONDS = 900  # 15 minutes
+_refresh_lock = asyncio.Lock()
+
+
+def _is_cache_stale() -> bool:
+    with sqlite3.connect(DB_PATH) as conn:
+        count, last_created = conn.execute(
+            "SELECT COUNT(*), MAX(created_at) FROM articles"
+        ).fetchone()
+    if count == 0 or not last_created:
+        return True
+    try:
+        last_dt = datetime.fromisoformat(last_created)
+        if last_dt.tzinfo is None:
+            last_dt = last_dt.replace(tzinfo=timezone.utc)
+        return (datetime.now(timezone.utc) - last_dt).total_seconds() >= CACHE_MAX_AGE_SECONDS
+    except Exception:
+        return True
+
+
 async def ensure_seeded():
     init_db()
-    with sqlite3.connect(DB_PATH) as conn:
-        count = conn.execute("SELECT COUNT(*) FROM articles").fetchone()[0]
-    if count == 0:
-        await refresh_feeds_once()
+    if _is_cache_stale():
+        async with _refresh_lock:
+            if _is_cache_stale():
+                await refresh_feeds_once()
 
 
 @app.get("/api/news")
@@ -297,12 +318,16 @@ async def get_news(category: str = "all", q: str = "", limit: int = 120):
         sql += " ORDER BY (CASE WHEN image != '' THEN 0 ELSE 1 END), published_at DESC LIMIT ?"
         params.append(limit)
         rows = [dict(r) for r in conn.execute(sql, params).fetchall()]
-    return {"status": "ok", "count": len(rows), "articles": rows}
+    return JSONResponse(
+        {"status": "ok", "count": len(rows), "articles": rows},
+        headers={"Cache-Control": "no-store"},
+    )
 
 
-@app.post("/api/refresh")
+@app.api_route("/api/refresh", methods=["GET", "POST"])
 async def trigger_refresh():
-    await refresh_feeds_once()
+    async with _refresh_lock:
+        await refresh_feeds_once()
     return await health()
 
 
